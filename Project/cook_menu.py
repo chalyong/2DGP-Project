@@ -60,7 +60,9 @@ class CookMenu:
             and abs(self.player.y - self.chef.y) <= 40
         ):
             self.open = not self.open
-            self.player.set_movement_locked(self.open)
+            self.player.set_movement_locked(
+                self.open or self.rhythm is not None
+            )
             if not self.open:
                 self.page = 0
                 self.quantities.clear()
@@ -211,10 +213,11 @@ class CookMenu:
         self.message_time = get_time()
         if cooked:
             # 리듬게임 판으로 이어감 (b9: 표시·낙하, b10: 판정·보상)
+            # 리듬게임 중에는 레인키가 이동하지 않도록 잠금 유지
             self.rhythm = RhythmGame(cooked, failed)
             self.toast_lines = []
             self.open = False
-            self.player.set_movement_locked(False)
+            self.player.set_movement_locked(True)
             self.page = 0
             self.quantities.clear()
 
@@ -229,10 +232,14 @@ class CookMenu:
         if self.message and get_time() - self.message_time >= 1.5:
             self.message = None
         if self.rhythm is not None:
+            # 리듬게임 중 이동 잠금 유지 (다른 UI가 잠금을 해제해도 재적용)
+            self.player.set_movement_locked(True)
             self.rhythm.update()
             if self.rhythm.done:
                 self._show_toast(self.rhythm)
                 self.rhythm = None
+                if not self.open:
+                    self.player.set_movement_locked(False)
 
     def _show_toast(self, rhythm):
         """리듬게임 종료 요약과 획득량을월드 알림으로 표시 (PRD 3.3)."""
