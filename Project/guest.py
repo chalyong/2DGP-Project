@@ -4,7 +4,7 @@
 import math
 import random
 
-from pico2d import get_time, load_image
+from pico2d import get_time, load_font, load_image
 
 import auto_npc
 import camera
@@ -124,6 +124,7 @@ def _spawn_ext(x, y, direction):
             "x": x,
             "y": y,
             "dir": direction,
+            "facing": "left" if direction < 0 else "right",
             "frame": 0,
             "frame_timer": 0.0,
             "judged": False,
@@ -382,11 +383,16 @@ class GuestLayer:
     """손님 렌더 레이어 (scene: "ext"=기본 맵 / "interior"=뷔페 내부)."""
 
     image = None
+    font = None
 
     def __init__(self, scene):
         self.scene = scene
         if GuestLayer.image is None:
             GuestLayer.image = load_image("assets/npc/guest.png")
+        if GuestLayer.font is None:
+            GuestLayer.font = load_font(
+                r"C:\Windows\Fonts\consolab.ttf", 14
+            )
 
     def update(self):
         pass
@@ -395,6 +401,8 @@ class GuestLayer:
         members = ext_guests if self.scene == "ext" else guests
         for guest in members:
             flip = "h" if guest["facing"] == "left" else ""
+            sx = guest["x"] - camera.x
+            sy = guest["y"] - camera.y
             GuestLayer.image.clip_composite_draw(
                 guest["frame"] * FRAME_SIZE,
                 0,
@@ -402,8 +410,34 @@ class GuestLayer:
                 FRAME_SIZE,
                 0,
                 flip,
-                guest["x"] - camera.x,
-                guest["y"] - camera.y,
+                sx,
+                sy,
                 DRAW_WIDTH,
                 DRAW_HEIGHT,
+            )
+            if guest.get("state") == "PAY_READY":
+                # 결제 대기 표시 (손님_PRD g6)
+                GuestLayer.font.draw(
+                    int(sx) - 4, int(sy) + 44, "$", (255, 224, 120)
+                )
+        if self.scene == "interior":
+            self._draw_hints()
+
+    def _draw_hints(self):
+        """실행 가능한 상호작용 지점 힌트 (손님_PRD g6)."""
+        if any(g["state"] == "QUEUE" for g in guests):
+            x, y = ENTRY_SPOT
+            GuestLayer.font.draw(
+                int(x - camera.x) - 16,
+                int(y - camera.y) + 48,
+                "SPACE",
+                (200, 205, 215),
+            )
+        if any(g["state"] == "PAY_READY" for g in guests):
+            x, y = PAY_SPOT
+            GuestLayer.font.draw(
+                int(x - camera.x) - 16,
+                int(y - camera.y) + 48,
+                "SPACE",
+                (200, 205, 215),
             )
