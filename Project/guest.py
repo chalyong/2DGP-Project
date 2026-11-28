@@ -150,6 +150,18 @@ def _queue_count():
     return sum(1 for g in guests if g["state"] == "QUEUE")
 
 
+def _arrived_queue_guests():
+    """계산대 앞 대기 슬롯에 도착한 손님 — 도착 전에는 입장·힌트 비활성."""
+    result = []
+    for g in guests:
+        if g["state"] != "QUEUE":
+            continue
+        tx, ty = g["target"]
+        if abs(g["x"] - tx) <= 8 and abs(g["y"] - ty) <= 8:
+            result.append(g)
+    return result
+
+
 def _enter_from_exterior():
     """외곽 손님 입장 성공 → 입구 앞 대기줄로 이동."""
     guests.append(
@@ -250,12 +262,13 @@ def handle_space(player):
     위치 필터(x/y 범위·이동 잠금)는 main.py의 뷔페 Space 분기가 수행한다.
     """
     if player.y >= 524:  # 계산대 위쪽 — 입장 처리 (Space 1회 = 1명)
-        if _queue_count() == 0:
-            return False
+        arrived = _arrived_queue_guests()
+        if not arrived:
+            return False  # 계산대 앞 도착 손님부터 입장 허용 (도착 전 비활성)
         if _admitted_count() >= _seat_count():
             # 결제 대기 + 식사(주문) 중 인원의 최대치 = 의자 수 (손님_PRD 3.3)
             return False
-        member = next(g for g in guests if g["state"] == "QUEUE")
+        member = arrived[0]
         member["state"] = "TO_ORDER"
         member["target"] = ENTRY_SPOT
         member["since"] = get_time()
@@ -424,18 +437,30 @@ class GuestLayer:
                 GuestLayer.font.draw(
                     int(sx) - 4, int(sy) + 52, "$", (255, 224, 120)
                 )
+            elif guest.get("state") == "QUEUE":
+                # 남은 대기시간(초) 표시 (손님_PRD 3.3)
+                remain = QUEUE_PATIENCE_SECONDS - (
+                    get_time() - guest["since"]
+                )
+                text = str(int(remain + 0.999)) if remain > 0 else "0"
+                color = (
+                    (255, 120, 120) if remain < 10 else (235, 235, 235)
+                )
+                GuestLayer.font.draw(
+                    int(sx) - 6, int(sy) + 52, text, color
+                )
         if self.scene == "interior":
             self._draw_hints()
 
     def _draw_hints(self):
-        """실행 가능한 상호작용 지점 힌트 (손님_PRD g6)."""
-        if any(g["state"] == "QUEUE" for g in guests):
+        """실행 가능한 상호작용 지점 힌트 (손님_PRD g6). 바닥과 겹치지 않는 노란색."""
+        if _arrived_queue_guests():  # 계산대 앞 도착 손님부터 표시
             x, y = ENTRY_SPOT
             GuestLayer.font.draw(
                 int(x - camera.x) - 16,
                 int(y - camera.y) + 48,
                 "SPACE",
-                (200, 205, 215),
+                (255, 224, 120),
             )
         if any(g["state"] == "PAY_READY" for g in guests):
             x, y = PAY_SPOT
@@ -443,5 +468,5 @@ class GuestLayer:
                 int(x - camera.x) - 16,
                 int(y - camera.y) + 48,
                 "SPACE",
-                (200, 205, 215),
+                (255, 224, 120),
             )
