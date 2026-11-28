@@ -2,10 +2,14 @@ from pico2d import get_time, load_image
 from sdl2 import (
     SDL_KEYDOWN,
     SDL_KEYUP,
+    SDLK_a,
+    SDLK_d,
     SDLK_DOWN,
     SDLK_LEFT,
     SDLK_RIGHT,
+    SDLK_s,
     SDLK_UP,
+    SDLK_w,
 )
 from transitions import Machine
 
@@ -105,10 +109,13 @@ class Player:
         self._update_state()
 
     def _move_keys(self):
-        keys = (SDLK_LEFT, SDLK_RIGHT)
+        keys = (SDLK_LEFT, SDLK_RIGHT, SDLK_a, SDLK_d)
         if self.top_view:
-            keys += (SDLK_UP, SDLK_DOWN)
+            keys += (SDLK_UP, SDLK_DOWN, SDLK_w, SDLK_s)
         return keys
+
+    def _held(self, *keys):
+        return any(key in self.pressed_keys for key in keys)
 
     def start_mining(self):
         if self.mining:
@@ -174,20 +181,20 @@ class Player:
             return
 
         if self.state == "RUN":
-            if SDLK_LEFT in self.pressed_keys:
+            if self._held(SDLK_LEFT, SDLK_a):
                 self.x = max(32, self.x - self.speed * delta_time)
                 self.direction = "left"
-            elif SDLK_RIGHT in self.pressed_keys:
+            elif self._held(SDLK_RIGHT, SDLK_d):
                 self.x = min(
                     camera.WORLD_WIDTH - 32, self.x + self.speed * delta_time
                 )
                 self.direction = "right"
             if self.top_view:
-                if SDLK_UP in self.pressed_keys:
+                if self._held(SDLK_UP, SDLK_w):
                     self.y = min(
                         camera.WORLD_HEIGHT - 32, self.y + self.speed * delta_time
                     )
-                elif SDLK_DOWN in self.pressed_keys:
+                elif self._held(SDLK_DOWN, SDLK_s):
                     self.y = max(32, self.y - self.speed * delta_time)
 
         self.frame_timer += delta_time
