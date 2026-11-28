@@ -223,9 +223,24 @@ def handle_space(player):
         member["state"] = "TO_ORDER"
         member["target"] = ENTRY_SPOT
         member["since"] = get_time()
+        # 총 주문 횟수 확정 (손님_PRD 3.6 — g5에서 의자 가산)
+        member["orders_done"] = 0
+        member["max_orders"] = 1 + random.randint(0, 2)
+        member["bills"] = []
         return True
-    # 계산대 아래쪽 — 결제 처리 (g4에서 구현)
-    return False
+    # 계산대 아래쪽 — 결제 처리 (손님_PRD 3.7)
+    ready = [g for g in guests if g["state"] == "PAY_READY"]
+    if not ready:
+        return False
+    target = min(ready, key=lambda g: g.get("pay_seq", 0))
+    total = sum(
+        game_state.DISH_PRICES.get(name, 0) for name in target["bills"]
+    )
+    game_state.money += total
+    target["state"] = "EXITING"
+    target["target"] = EXIT_DOOR
+    target["since"] = get_time()
+    return True
 
 
 def _update_interior(guest, now, dt):
@@ -237,7 +252,7 @@ def _update_interior(guest, now, dt):
             guest["since"] = now
             return
         _move_toward(guest, dt)
-    elif state == "LEAVE":
+    elif state == "LEAVE" or state == "EXITING":
         if _move_toward(guest, dt):
             _return_to_world(guest)
     elif state == "TO_ORDER":
@@ -255,7 +270,9 @@ def _update_interior(guest, now, dt):
         if available:
             guest["dish"] = random.choice(available)
             game_state.cooked_items[guest["dish"]] -= 1
-            guest["state"] = "WAIT_SEAT"  # 식탁 배정은 g3
+            guest.setdefault("bills", []).append(guest["dish"])
+            guest["orders_done"] = guest.get("orders_done", 0) + 1
+            guest["state"] = "WAIT_SEAT"
             guest["since"] = now
         elif now - guest["since"] >= ORDER_WAIT_SECONDS:
             guest["state"] = "LEAVE"  # 실망 퇴장
@@ -275,6 +292,21 @@ def _update_interior(guest, now, dt):
             guest["since"] = now
     elif state == "EATING":
         if now - guest["since"] >= EAT_BASE_SECONDS:
+            # 추가 주문 (손님_PRD 3.6): 잔여 횟수와 재고가 있으면 식탁에서 재선택
+            if guest.get("orders_done", 1) < guest.get("max_orders", 1):
+                available = [
+                    name
+                    for name, _ in game_state.RECIPES
+                    if game_state.cooked_items.get(name, 0) > 0
+                ]
+                if available:
+                    dish = random.choice(available)
+                    game_state.cooked_items[dish] -= 1
+                    guest.setdefault("bills", []).append(dish)
+                    guest["dish"] = dish
+                    guest["orders_done"] += 1
+                    guest["since"] = now  # 다음 접시 식사
+                    return
             guest["seat"] = None  # 좌석 해제 → 다음 손님 착석 가능
             guest["pay_seq"] = _next_pay_seq()
             guest["state"] = "TO_PAY"

@@ -32,6 +32,15 @@ RECIPES = (
     ("STEAK", (("chicken", "beef", "pork"), ("potato",))),
 )
 
+# 요리 판매가 (뷔페_PRD 3.3 표 — 손님 결제에 사용, 손님_PRD 4)
+DISH_PRICES = {
+    "FRENCH FRIES": 40,
+    "EGG BREAD": 60,
+    "BERRY DESSERT": 90,
+    "MUSHROOM SOUP": 80,
+    "STEAK": 200,
+}
+
 
 def simulate_consume(requests):
     """요청 목록 ((이름, 수량), ...)을 현재 재료로 소비하는 시뮬레이션.
