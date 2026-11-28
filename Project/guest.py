@@ -1,5 +1,6 @@
 # 손님 시스템 (손님_PRD.md 7단계)
 # g1: 외곽 단방향 유입·뷔페 앞 1회 입장 판정·내부 대기줄·인내 퇴장과 기본 맵 소환
+# g2: 계산대 위쪽 Space 입장 처리와 요리 선택(재고 감소)
 import math
 import random
 
@@ -7,6 +8,7 @@ from pico2d import get_time, load_image
 
 import auto_npc
 import camera
+import game_state
 
 # --- 상수 (손님_PRD 4. 데이터 구조) ---
 EXT_MAX = 5  # 기본 맵 외곽 최대 인원
@@ -16,6 +18,7 @@ EXT_SPAWN_SECONDS = 8.0  # 외곽 생성 주기
 ENTRY_BASE_CHANCE = 0.30  # 기본 입장 확률 (g5에서 장식 가산)
 ENTRY_ZONE = (1060, 1180)  # 뷔페 앞 구역 — 통과 시 1회 판정 (건물 x=1120)
 QUEUE_PATIENCE_SECONDS = 30.0  # 입장 대기 인내 — 만료 시 실망 퇴장
+ORDER_WAIT_SECONDS = 10.0  # 재고 0 주문 대기 (g2)
 ENTRY_SPOT = (240, 545)  # 계산대 위쪽 (g2부터 사용)
 PAY_SPOT = (240, 490)  # 계산대 아래쪽 (g4부터 사용)
 QUEUE_SPOTS = ((360, 60), (400, 60), (440, 60), (480, 60), (520, 60))
@@ -148,6 +151,34 @@ def _return_to_world(guest):
     )
 
 
+def _admitted_count():
+    """입장 대기줄·퇴장 중을 제외한 내부 손님 수 (최대 인원 판정 기준)."""
+    return sum(
+        1
+        for g in guests
+        if g["state"] not in ("QUEUE", "LEAVE", "EXITING")
+    )
+
+
+def handle_space(player):
+    """계산대 `Space` 상호작용 — 진입 지점=입장, 결제 지점=결제(g4).
+
+    위치 필터(x/y 범위·이동 잠금)는 main.py의 뷔페 Space 분기가 수행한다.
+    """
+    if player.y >= 524:  # 계산대 위쪽 — 입장 처리
+        if _queue_count() == 0:
+            return False
+        if _admitted_count() >= INTERIOR_MAX:
+            return False  # 최대 인원 — 입장 불가 (손님_PRD 3.3)
+        member = next(g for g in guests if g["state"] == "QUEUE")
+        member["state"] = "TO_ORDER"
+        member["target"] = ENTRY_SPOT
+        member["since"] = get_time()
+        return True
+    # 계산대 아래쪽 — 결제 처리 (g4에서 구현)
+    return False
+
+
 def _update_interior(guest, now, dt):
     state = guest["state"]
     if state == "QUEUE":
@@ -160,7 +191,28 @@ def _update_interior(guest, now, dt):
     elif state == "LEAVE":
         if _move_toward(guest, dt):
             _return_to_world(guest)
-    # g2~g4에서 TO_ORDER/ORDERING/식사/결제 상태가 추가된다
+    elif state == "TO_ORDER":
+        # 계산대로 이동 → 도달 시 주문 시작
+        if _move_toward(guest, dt):
+            guest["state"] = "ORDERING"
+            guest["since"] = now
+    elif state == "ORDERING":
+        # 재고 있는 요리 중 1개 선택·감소 (손님_PRD 3.4)
+        available = [
+            name
+            for name, _ in game_state.RECIPES
+            if game_state.cooked_items.get(name, 0) > 0
+        ]
+        if available:
+            guest["dish"] = random.choice(available)
+            game_state.cooked_items[guest["dish"]] -= 1
+            guest["state"] = "WAIT_SEAT"  # 식탁 배정은 g3
+            guest["since"] = now
+        elif now - guest["since"] >= ORDER_WAIT_SECONDS:
+            guest["state"] = "LEAVE"  # 실망 퇴장
+            guest["target"] = EXIT_DOOR
+            guest["since"] = now
+    # g3~g4에서 WAIT_SEAT/식사/결제 상태가 추가된다
 
 
 def _animate(guest, dt):

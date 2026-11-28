@@ -203,6 +203,16 @@ def handle_events():
         elif (
             event.type == SDL_KEYDOWN
             and event.key == SDLK_SPACE
+            and in_buffet
+            and not player.movement_locked
+            and 180 <= player.x <= 300
+            and 458 <= player.y <= 590
+        ):
+            # 계산대 위쪽=입장, 아래쪽=결제 (손님_PRD 3.9 — 상인·요리사와 배타)
+            guest.handle_space(player)
+        elif (
+            event.type == SDL_KEYDOWN
+            and event.key == SDLK_SPACE
             and not in_mine
             and not in_farm
             and not in_ranch
