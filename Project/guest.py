@@ -1,0 +1,225 @@
+# 손님 시스템 (손님_PRD.md 7단계)
+# g1: 외곽 단방향 유입·뷔페 앞 1회 입장 판정·내부 대기줄·인내 퇴장과 기본 맵 소환
+import math
+import random
+
+from pico2d import get_time, load_image
+
+import auto_npc
+import camera
+
+# --- 상수 (손님_PRD 4. 데이터 구조) ---
+EXT_MAX = 5  # 기본 맵 외곽 최대 인원
+QUEUE_MAX = 5  # 내부 입장 대기줄 최대
+INTERIOR_MAX = 12  # 뷔페 내부 동시 손님 최대 (g2부터 입장 판정에 사용)
+EXT_SPAWN_SECONDS = 8.0  # 외곽 생성 주기
+ENTRY_BASE_CHANCE = 0.30  # 기본 입장 확률 (g5에서 장식 가산)
+ENTRY_ZONE = (1060, 1180)  # 뷔페 앞 구역 — 통과 시 1회 판정 (건물 x=1120)
+QUEUE_PATIENCE_SECONDS = 30.0  # 입장 대기 인내 — 만료 시 실망 퇴장
+ENTRY_SPOT = (240, 545)  # 계산대 위쪽 (g2부터 사용)
+PAY_SPOT = (240, 490)  # 계산대 아래쪽 (g4부터 사용)
+QUEUE_SPOTS = ((360, 60), (400, 60), (440, 60), (480, 60), (520, 60))
+PAY_QUEUE_SPOTS = (  # g4부터 사용
+    (320, 480), (360, 480), (400, 480), (440, 480), (480, 480),
+)
+EXIT_DOOR = (440, 40)
+BUFFET_DOOR = (1120, 300)  # 기본 맵 뷔페 위치 — 퇴장 소환 지점
+EXT_Y_RANGE = (270, 330)
+ANIM_FRAME_SECONDS = 0.15
+DRAW_WIDTH, DRAW_HEIGHT = 48, 56
+FRAME_SIZE = 64  # guest.png 4프레임 64x64
+
+ext_guests = []  # 기본 맵 외곽 손님
+guests = []  # 뷔페 내부 손님
+_last_tick = 0.0
+_ext_spawn_elapsed = 0.0
+
+
+def _spawn_ext(x, y, direction):
+    ext_guests.append(
+        {
+            "x": x,
+            "y": y,
+            "dir": direction,
+            "frame": 0,
+            "frame_timer": 0.0,
+            "judged": False,
+        }
+    )
+
+
+def _try_spawn_exterior():
+    """좌우 끝 중 하나에서 단방향으로 생성 (손님_PRD 3.2)."""
+    if len(ext_guests) >= EXT_MAX:
+        return
+    if random.randrange(2):
+        _spawn_ext(0, random.uniform(*EXT_Y_RANGE), 1)
+    else:
+        _spawn_ext(
+            camera.DEFAULT_WORLD_WIDTH, random.uniform(*EXT_Y_RANGE), -1
+        )
+
+
+def _queue_count():
+    return sum(1 for g in guests if g["state"] == "QUEUE")
+
+
+def _enter_from_exterior():
+    """외곽 손님 입장 성공 → 입구 앞 대기줄로 이동."""
+    guests.append(
+        {
+            "state": "QUEUE",
+            "x": EXIT_DOOR[0],
+            "y": EXIT_DOOR[1],
+            "target": QUEUE_SPOTS[0],
+            "facing": "right",
+            "moving": False,
+            "frame": 0,
+            "frame_timer": 0.0,
+            "since": get_time(),
+        }
+    )
+
+
+def _update_exterior(now, dt):
+    global _ext_spawn_elapsed
+
+    _ext_spawn_elapsed += dt
+    if _ext_spawn_elapsed >= EXT_SPAWN_SECONDS:
+        _ext_spawn_elapsed = 0.0
+        _try_spawn_exterior()
+    speed = auto_npc.speed()
+    for guest in list(ext_guests):
+        guest["x"] += guest["dir"] * speed * dt
+        guest["frame_timer"] += dt
+        while guest["frame_timer"] >= ANIM_FRAME_SECONDS:
+            guest["frame"] = (guest["frame"] + 1) % 4
+            guest["frame_timer"] -= ANIM_FRAME_SECONDS
+        x = guest["x"]
+        if x < -32 or x > camera.DEFAULT_WORLD_WIDTH + 32:
+            ext_guests.remove(guest)
+            continue
+        if guest["judged"]:
+            continue
+        zone_x0, zone_x1 = ENTRY_ZONE
+        if zone_x0 <= x <= zone_x1:
+            # 뷔페 앞 통과 시 1회만 판정 (주기 판정 없음)
+            guest["judged"] = True
+            if _queue_count() >= QUEUE_MAX:
+                continue  # 대기줄 가득 → 판정 건너뜀
+            if random.random() < ENTRY_BASE_CHANCE:
+                _enter_from_exterior()
+                ext_guests.remove(guest)
+
+
+def _assign_queue_spots():
+    members = [g for g in guests if g["state"] == "QUEUE"]
+    for index, guest in enumerate(members[:QUEUE_MAX]):
+        guest["target"] = QUEUE_SPOTS[index]
+
+
+def _move_toward(guest, dt):
+    """target으로 이동, 도달하면 True."""
+    target = guest.get("target")
+    if target is None:
+        return False
+    dx = target[0] - guest["x"]
+    dy = target[1] - guest["y"]
+    distance = math.hypot(dx, dy)
+    step = auto_npc.speed() * dt
+    if distance <= step:
+        guest["x"], guest["y"] = target
+        guest["moving"] = False
+        return True
+    guest["x"] += dx / distance * step
+    guest["y"] += dy / distance * step
+    guest["facing"] = "left" if dx < 0 else "right"
+    guest["moving"] = True
+    return False
+
+
+def _return_to_world(guest):
+    """입구 도달 — 기본 맵 뷔페 위치에 소환(랜덤 방향) 후 제거 (손님_PRD 3.1/결정 사항)."""
+    guests.remove(guest)
+    _spawn_ext(
+        BUFFET_DOOR[0],
+        BUFFET_DOOR[1] + random.uniform(-20, 20),
+        random.choice((-1, 1)),
+    )
+
+
+def _update_interior(guest, now, dt):
+    state = guest["state"]
+    if state == "QUEUE":
+        if now - guest["since"] >= QUEUE_PATIENCE_SECONDS:
+            guest["state"] = "LEAVE"
+            guest["target"] = EXIT_DOOR
+            guest["since"] = now
+            return
+        _move_toward(guest, dt)
+    elif state == "LEAVE":
+        if _move_toward(guest, dt):
+            _return_to_world(guest)
+    # g2~g4에서 TO_ORDER/ORDERING/식사/결제 상태가 추가된다
+
+
+def _animate(guest, dt):
+    if guest["moving"]:
+        guest["frame_timer"] += dt
+        while guest["frame_timer"] >= ANIM_FRAME_SECONDS:
+            guest["frame"] = (guest["frame"] + 1) % 4
+            guest["frame_timer"] -= ANIM_FRAME_SECONDS
+    else:
+        guest["frame"] = 0
+
+
+def update():
+    """장면과 무관하게 항상 진행 (auto_npc 패턴)."""
+    global _last_tick
+
+    now = get_time()
+    dt = 0.0 if _last_tick == 0.0 else max(0.0, now - _last_tick)
+    _last_tick = now
+    _update_exterior(now, dt)
+    _assign_queue_spots()
+    for guest in list(guests):
+        _update_interior(guest, now, dt)
+        if guest in guests:  # 퇴장으로 제거된 경우 애니메이션 생략
+            _animate(guest, dt)
+
+
+def clear():
+    """로드 후 초기화 (손님_PRD 3.10)."""
+    ext_guests.clear()
+    guests.clear()
+
+
+class GuestLayer:
+    """손님 렌더 레이어 (scene: "ext"=기본 맵 / "interior"=뷔페 내부)."""
+
+    image = None
+
+    def __init__(self, scene):
+        self.scene = scene
+        if GuestLayer.image is None:
+            GuestLayer.image = load_image("assets/npc/guest.png")
+
+    def update(self):
+        pass
+
+    def draw(self):
+        members = ext_guests if self.scene == "ext" else guests
+        for guest in members:
+            flip = "h" if guest["facing"] == "left" else ""
+            GuestLayer.image.clip_composite_draw(
+                guest["frame"] * FRAME_SIZE,
+                0,
+                FRAME_SIZE,
+                FRAME_SIZE,
+                0,
+                flip,
+                guest["x"] - camera.x,
+                guest["y"] - camera.y,
+                DRAW_WIDTH,
+                DRAW_HEIGHT,
+            )

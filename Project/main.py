@@ -27,6 +27,7 @@ import farm
 import ranch
 import buffet
 import auto_npc
+import guest
 from background import Background
 from props import (
     Breeder,
@@ -111,6 +112,8 @@ def reload_current_scene():
     auto_npc.ensure_animal_population()
     # 고용 직원(농부·목장 관리인)도 저장값과 맞춘다
     auto_npc.sync_hires()
+    # 손님은 저장하지 않으므로 로드 시 초기화 후 재유입 (손님_PRD 3.10)
+    guest.clear()
 
 
 # 저장 메뉴 로드 성공 시 현재 씬 재구성
@@ -254,6 +257,7 @@ def handle_events():
 def update_world():
     game_state.update_miner_income()
     auto_npc.update()
+    guest.update()
     previous_position = (player.x, player.y)
     game_world.update()
     if in_farm and _sprinkler_blocked(player.x, player.y):
@@ -302,6 +306,7 @@ def reset_world():
         Building("assets/buildings/mine_exterior.png", 1440),
     ]
     game_world.add_objects(buildings, depth=1)
+    game_world.add_object(guest.GuestLayer("ext"), depth=1)
     player = Player()
     game_world.add_object(player, depth=2)
     inventory = Inventory(player)
@@ -501,6 +506,7 @@ def enter_buffet():
     game_world.add_object(chef, depth=1)
     game_world.add_object(KitchenDishes(), depth=1)
     game_world.add_object(DiningFurniture(), depth=1)
+    game_world.add_object(guest.GuestLayer("interior"), depth=1)
     game_world.add_object(player, depth=2)
     game_world.add_object(
         Shop(player, shopkeeper, pages=BUFFET_SHOP_PAGES, title="BUFFET SHOP"),
