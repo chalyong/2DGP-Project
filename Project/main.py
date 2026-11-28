@@ -206,9 +206,8 @@ def handle_events():
             and in_buffet
             and not player.movement_locked
             and 180 <= player.x <= 300
-            and 458 <= player.y <= 590
         ):
-            # 계산대 위쪽=입장, 아래쪽=결제 (손님_PRD 3.9 — 상인·요리사와 배타)
+            # 계산대 x 범위만 (y 조건 제거 — 입장/결제는 guest.handle_space가 우선순위로 처리)
             guest.handle_space(player)
         elif (
             event.type == SDL_KEYDOWN
