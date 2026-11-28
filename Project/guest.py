@@ -47,17 +47,48 @@ def _next_pay_seq():
     return _pay_seq
 
 
-def _seat_count():
-    """착석 한도 — 의자 수(최대 10), 식탁당 2석 (손님_PRD 3.5)."""
-    tables = min(
-        game_state.buffet_facilities.get("table", 0),
-        DiningFurniture.MAX_TABLES,
-    )
-    chairs = min(
+def _chair_count():
+    return min(
         game_state.buffet_facilities.get("chair", 0),
         DiningFurniture.MAX_CHAIRS,
     )
-    return min(chairs, tables * 2)
+
+
+def _table_count():
+    return min(
+        game_state.buffet_facilities.get("table", 0),
+        DiningFurniture.MAX_TABLES,
+    )
+
+
+def _decor_count():
+    return max(0, game_state.buffet_facilities.get("decor", 0))
+
+
+def _seat_count():
+    """착석 한도 — 의자 수(최대 10), 식탁당 2석 (손님_PRD 3.5)."""
+    return min(_chair_count(), _table_count() * 2)
+
+
+def _eat_seconds():
+    """식사 시간 — 식탁 +1마다 ×0.85, 최소 2초 (손님_PRD 3.8)."""
+    return max(2.0, EAT_BASE_SECONDS * (0.85 ** max(0, _table_count() - 1)))
+
+
+def _entry_chance():
+    """입장 확률 — 장식 +1마다 +10%, 상한 90% (손님_PRD 3.8)."""
+    return min(0.90, ENTRY_BASE_CHANCE + 0.10 * _decor_count())
+
+
+def _max_orders():
+    """총 주문 횟수 — 의자 +1/4개마다 상한 증가, 최대 5 (손님_PRD 3.6/3.8)."""
+    return 1 + random.randint(0, 2 + _chair_count() // 4)
+
+
+def _pay_total(bills):
+    """결제 금액 — Σ판매가 × (1 + 0.1 × 장식), 버림 (손님_PRD 3.7/3.8)."""
+    raw = sum(game_state.DISH_PRICES.get(name, 0) for name in bills)
+    return int(raw * (1 + 0.10 * _decor_count()))
 
 
 def _seat_position(index):
@@ -159,7 +190,7 @@ def _update_exterior(now, dt):
             guest["judged"] = True
             if _queue_count() >= QUEUE_MAX:
                 continue  # 대기줄 가득 → 판정 건너뜀
-            if random.random() < ENTRY_BASE_CHANCE:
+            if random.random() < _entry_chance():
                 _enter_from_exterior()
                 ext_guests.remove(guest)
 
@@ -223,9 +254,9 @@ def handle_space(player):
         member["state"] = "TO_ORDER"
         member["target"] = ENTRY_SPOT
         member["since"] = get_time()
-        # 총 주문 횟수 확정 (손님_PRD 3.6 — g5에서 의자 가산)
+        # 총 주문 횟수 확정 (손님_PRD 3.6 — 의자 효과 포함)
         member["orders_done"] = 0
-        member["max_orders"] = 1 + random.randint(0, 2)
+        member["max_orders"] = _max_orders()
         member["bills"] = []
         return True
     # 계산대 아래쪽 — 결제 처리 (손님_PRD 3.7)
@@ -233,10 +264,7 @@ def handle_space(player):
     if not ready:
         return False
     target = min(ready, key=lambda g: g.get("pay_seq", 0))
-    total = sum(
-        game_state.DISH_PRICES.get(name, 0) for name in target["bills"]
-    )
-    game_state.money += total
+    game_state.money += _pay_total(target["bills"])
     target["state"] = "EXITING"
     target["target"] = EXIT_DOOR
     target["since"] = get_time()
@@ -291,7 +319,7 @@ def _update_interior(guest, now, dt):
             guest["state"] = "EATING"
             guest["since"] = now
     elif state == "EATING":
-        if now - guest["since"] >= EAT_BASE_SECONDS:
+        if now - guest["since"] >= _eat_seconds():
             # 추가 주문 (손님_PRD 3.6): 잔여 횟수와 재고가 있으면 식탁에서 재선택
             if guest.get("orders_done", 1) < guest.get("max_orders", 1):
                 available = [
