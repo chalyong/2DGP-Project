@@ -16,7 +16,8 @@ EXT_MAX = 5  # 기본 맵 외곽 최대 인원
 QUEUE_MAX = 5  # 계산대 앞 대기줄 최대
 EXT_SPAWN_SECONDS = 8.0  # 외곽 생성 주기
 ENTRY_BASE_CHANCE = 0.30  # 기본 입장 확률 (g5에서 장식 가산)
-ENTRY_ZONE = (1060, 1180)  # 뷔페 앞 구역 — 통과 시 1회 판정 (건물 x=1120)
+ENTRY_ZONE = (1060, 1180)  # 뷔페 앞 구역 (건물 x=1120) — 구역 안에서만 판정, y 조건 없음
+ENTRY_ROLL_SECONDS = 0.5  # 구역 내 입장 판정 간격 (재시도)
 QUEUE_PATIENCE_SECONDS = 30.0  # 입장 대기 인내 — 만료 시 실망 퇴장
 ORDER_WAIT_SECONDS = 10.0  # 재고 0 주문 대기 (g2)
 EAT_BASE_SECONDS = 6.0  # 식사 시간 — g5에서 식탁 효과로 단축
@@ -128,7 +129,7 @@ def _spawn_ext(x, y, direction):
             "facing": "left" if direction < 0 else "right",
             "frame": 0,
             "frame_timer": 0.0,
-            "judged": False,
+            "next_roll": 0.0,
         }
     )
 
@@ -184,17 +185,18 @@ def _update_exterior(now, dt):
         if x < -32 or x > camera.DEFAULT_WORLD_WIDTH + 32:
             ext_guests.remove(guest)
             continue
-        if guest["judged"]:
-            continue
         zone_x0, zone_x1 = ENTRY_ZONE
-        if zone_x0 <= x <= zone_x1:
-            # 뷔페 앞 통과 시 1회만 판정 (주기 판정 없음)
-            guest["judged"] = True
-            if _queue_count() >= QUEUE_MAX:
-                continue  # 대기줄 가득 → 판정 건너뜀
-            if random.random() < _entry_chance():
-                _enter_from_exterior()
-                ext_guests.remove(guest)
+        if not (zone_x0 <= x <= zone_x1):
+            continue
+        # 뷔페 앞 구역에서만 판정 — 0.5초 간격으로 재시도 (y 조건 없음, x 구역만)
+        if now < guest.get("next_roll", 0.0):
+            continue
+        guest["next_roll"] = now + ENTRY_ROLL_SECONDS
+        if _queue_count() >= QUEUE_MAX:
+            continue  # 대기줄 가득 → 이번만 건너뛰고 다음 간격에 재시도
+        if random.random() < _entry_chance():
+            _enter_from_exterior()
+            ext_guests.remove(guest)
 
 
 def _assign_queue_spots():
