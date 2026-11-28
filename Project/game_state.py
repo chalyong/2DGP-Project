@@ -20,7 +20,6 @@ collected_items = {
     "beef": 100,
     "pork": 100,
 }
-cooked_items = {}
 
 # 요리 레시피 (PRD 6단계 — 뷔페 이전 인벤토리 제작 경로)
 # 각 재료 그룹은 "그룹 중 하나"를 1개 소비: (요리명, ((소비그룹1), (소비그룹2), ...))
@@ -31,6 +30,9 @@ RECIPES = (
     ("MUSHROOM SOUP", (("mushroom",), ("milk",))),
     ("STEAK", (("chicken", "beef", "pork"), ("potato",))),
 )
+
+# 제작 완료 요리 재고 — collected_items와 같이 레시피 키를 0으로 미리 표시
+cooked_items = {name: 0 for name, _ in RECIPES}
 
 # 요리 판매가 (뷔페_PRD 3.3 표 — 손님 결제에 사용, 손님_PRD 4)
 DISH_PRICES = {
@@ -320,6 +322,8 @@ def load_game(slot=1):
     collected_items.update(state["collected_items"])
     cooked_items.clear()
     cooked_items.update(state.get("cooked_items", {}))
+    for name, _ in RECIPES:  # 구버전 저장에도 레시피 키를 유지한다
+        cooked_items.setdefault(name, 0)
     tools[:] = state["tools"]
     farm_tools[:] = state.get("farm_tools", [])
     open_tunnels.clear()
