@@ -9,6 +9,7 @@ from pico2d import get_time, load_font, load_image
 import auto_npc
 import camera
 import game_state
+import shop
 from props import DiningFurniture
 
 # --- 상수 (손님_PRD 4. 데이터 구조) ---
@@ -21,6 +22,7 @@ ENTRY_ROLL_SECONDS = 0.5  # 구역 내 입장 판정 간격 (재시도)
 QUEUE_PATIENCE_SECONDS = 30.0  # 입장 대기 인내 — 만료 시 실망 퇴장
 ORDER_WAIT_SECONDS = 10.0  # 재고 0 주문 대기 (g2)
 EAT_BASE_SECONDS = 6.0  # 식사 시간 — g5에서 식탁 효과로 단축
+REFILL_SECONDS = 1.0  # 추가 주문 리필 공백 (기존 음식 제거 → 1초 → 새 음식)
 ENTRY_SPOT = (240, 545)  # 계산대 위쪽 (g2부터 사용)
 PAY_SPOT = (240, 490)  # 계산대 아래쪽 (g4부터 사용)
 QUEUE_SPOTS = (  # 계산대 앞 대기줄 (y 560 — 계산대 위쪽)
@@ -289,6 +291,15 @@ def handle_space(player):
     return True
 
 
+def _finish_to_pay(guest, now):
+    """식사 종료 — 좌석 해제 후 결제줄로 전이."""
+    guest["dish"] = None
+    guest["seat"] = None
+    guest["pay_seq"] = _next_pay_seq()
+    guest["state"] = "TO_PAY"
+    guest["since"] = now
+
+
 def _update_interior(guest, now, dt):
     state = guest["state"]
     if state == "QUEUE":
@@ -337,9 +348,9 @@ def _update_interior(guest, now, dt):
             guest["state"] = "EATING"
             guest["since"] = now
     elif state == "EATING":
-        if now - guest["since"] >= _eat_seconds():
-            # 추가 주문 (손님_PRD 3.6): 잔여 횟수와 재고가 있으면 식탁에서 재선택
-            if guest.get("orders_done", 1) < guest.get("max_orders", 1):
+        if guest.get("dish") is None:
+            # 리필 공백(1초) 종료 → 새 음식 소환 (손님_PRD 3.6)
+            if now - guest["since"] >= REFILL_SECONDS:
                 available = [
                     name
                     for name, _ in game_state.RECIPES
@@ -351,12 +362,17 @@ def _update_interior(guest, now, dt):
                     guest.setdefault("bills", []).append(dish)
                     guest["dish"] = dish
                     guest["orders_done"] += 1
-                    guest["since"] = now  # 다음 접시 식사
-                    return
-            guest["seat"] = None  # 좌석 해제 → 다음 손님 착석 가능
-            guest["pay_seq"] = _next_pay_seq()
-            guest["state"] = "TO_PAY"
-            guest["since"] = now
+                    guest["since"] = now  # 새 접시 식사 시작
+                else:
+                    _finish_to_pay(guest, now)  # 리필 중 재고 소진 → 결제줄
+            return
+        if now - guest["since"] >= _eat_seconds():
+            # 추가 주문이 남으면 기존 음식 제거 → 1초 빈 공간 → 새 음식
+            if guest.get("orders_done", 1) < guest.get("max_orders", 1):
+                guest["dish"] = None
+                guest["since"] = now
+                return
+            _finish_to_pay(guest, now)
     elif state == "TO_PAY":
         if _move_toward(guest, dt):
             guest["state"] = "PAY_READY"
@@ -449,6 +465,19 @@ class GuestLayer:
                 GuestLayer.font.draw(
                     int(sx) - 6, int(sy) + 52, text, color
                 )
+            if guest.get("state") == "EATING" and guest.get("dish"):
+                # 식탁 위 작은 음식 — 리필 공백(1초) 중에는 미표시 (손님_PRD 3.6)
+                seat = guest.get("seat")
+                if seat is not None:
+                    tx, ty = DiningFurniture.TABLE_SPOTS[seat // 2]
+                    side = -1 if seat % 2 == 0 else 1
+                    shop.draw_item_icon(
+                        guest["dish"],
+                        tx + side * 14 - camera.x,
+                        ty - camera.y,
+                        size=24,
+                        prefer_item=True,
+                    )
         if self.scene == "interior":
             self._draw_hints()
 
