@@ -13,8 +13,7 @@ from props import DiningFurniture
 
 # --- 상수 (손님_PRD 4. 데이터 구조) ---
 EXT_MAX = 5  # 기본 맵 외곽 최대 인원
-QUEUE_MAX = 5  # 내부 입장 대기줄 최대
-INTERIOR_MAX = 12  # 뷔페 내부 동시 손님 최대 (g2부터 입장 판정에 사용)
+QUEUE_MAX = 5  # 계산대 앞 대기줄 최대
 EXT_SPAWN_SECONDS = 8.0  # 외곽 생성 주기
 ENTRY_BASE_CHANCE = 0.30  # 기본 입장 확률 (g5에서 장식 가산)
 ENTRY_ZONE = (1060, 1180)  # 뷔페 앞 구역 — 통과 시 1회 판정 (건물 x=1120)
@@ -23,7 +22,9 @@ ORDER_WAIT_SECONDS = 10.0  # 재고 0 주문 대기 (g2)
 EAT_BASE_SECONDS = 6.0  # 식사 시간 — g5에서 식탁 효과로 단축
 ENTRY_SPOT = (240, 545)  # 계산대 위쪽 (g2부터 사용)
 PAY_SPOT = (240, 490)  # 계산대 아래쪽 (g4부터 사용)
-QUEUE_SPOTS = ((360, 60), (400, 60), (440, 60), (480, 60), (520, 60))
+QUEUE_SPOTS = (  # 계산대 앞 대기줄 (y 560 — 계산대 위쪽)
+    (340, 560), (380, 560), (420, 560), (460, 560), (500, 560),
+)
 PAY_QUEUE_SPOTS = (  # g4부터 사용
     (320, 480), (360, 480), (400, 480), (440, 480), (480, 480),
 )
@@ -31,7 +32,7 @@ EXIT_DOOR = (440, 40)
 BUFFET_DOOR = (1120, 300)  # 기본 맵 뷔페 위치 — 퇴장 소환 지점
 EXT_Y_RANGE = (270, 330)
 ANIM_FRAME_SECONDS = 0.15
-DRAW_WIDTH, DRAW_HEIGHT = 48, 56
+DRAW_WIDTH, DRAW_HEIGHT = 72, 84  # 손님 기본 크기 (기존 대비 1.5배)
 FRAME_SIZE = 64  # guest.png 4프레임 64x64
 
 ext_guests = []  # 기본 맵 외곽 손님
@@ -246,11 +247,12 @@ def handle_space(player):
 
     위치 필터(x/y 범위·이동 잠금)는 main.py의 뷔페 Space 분기가 수행한다.
     """
-    if player.y >= 524:  # 계산대 위쪽 — 입장 처리
+    if player.y >= 524:  # 계산대 위쪽 — 입장 처리 (Space 1회 = 1명)
         if _queue_count() == 0:
             return False
-        if _admitted_count() >= INTERIOR_MAX:
-            return False  # 최대 인원 — 입장 불가 (손님_PRD 3.3)
+        if _admitted_count() >= _seat_count():
+            # 결제 대기 + 식사(주문) 중 인원의 최대치 = 의자 수 (손님_PRD 3.3)
+            return False
         member = next(g for g in guests if g["state"] == "QUEUE")
         member["state"] = "TO_ORDER"
         member["target"] = ENTRY_SPOT
@@ -418,7 +420,7 @@ class GuestLayer:
             if guest.get("state") == "PAY_READY":
                 # 결제 대기 표시 (손님_PRD g6)
                 GuestLayer.font.draw(
-                    int(sx) - 4, int(sy) + 44, "$", (255, 224, 120)
+                    int(sx) - 4, int(sy) + 52, "$", (255, 224, 120)
                 )
         if self.scene == "interior":
             self._draw_hints()
