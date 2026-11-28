@@ -32,7 +32,7 @@ RECIPES = (
 )
 
 # 제작 완료 요리 재고 — collected_items와 같이 레시피 키를 0으로 미리 표시
-cooked_items = {name: 0 for name, _ in RECIPES}
+cooked_items = {name: 100 for name, _ in RECIPES}
 
 # 요리 판매가 (뷔페_PRD 3.3 표 — 손님 결제에 사용, 손님_PRD 4)
 DISH_PRICES = {
