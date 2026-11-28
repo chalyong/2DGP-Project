@@ -9,6 +9,7 @@ from pico2d import get_time, load_image
 import auto_npc
 import camera
 import game_state
+from props import DiningFurniture
 
 # --- 상수 (손님_PRD 4. 데이터 구조) ---
 EXT_MAX = 5  # 기본 맵 외곽 최대 인원
@@ -19,6 +20,7 @@ ENTRY_BASE_CHANCE = 0.30  # 기본 입장 확률 (g5에서 장식 가산)
 ENTRY_ZONE = (1060, 1180)  # 뷔페 앞 구역 — 통과 시 1회 판정 (건물 x=1120)
 QUEUE_PATIENCE_SECONDS = 30.0  # 입장 대기 인내 — 만료 시 실망 퇴장
 ORDER_WAIT_SECONDS = 10.0  # 재고 0 주문 대기 (g2)
+EAT_BASE_SECONDS = 6.0  # 식사 시간 — g5에서 식탁 효과로 단축
 ENTRY_SPOT = (240, 545)  # 계산대 위쪽 (g2부터 사용)
 PAY_SPOT = (240, 490)  # 계산대 아래쪽 (g4부터 사용)
 QUEUE_SPOTS = ((360, 60), (400, 60), (440, 60), (480, 60), (520, 60))
@@ -36,6 +38,53 @@ ext_guests = []  # 기본 맵 외곽 손님
 guests = []  # 뷔페 내부 손님
 _last_tick = 0.0
 _ext_spawn_elapsed = 0.0
+_pay_seq = 0  # 결제줄 입장 순서
+
+
+def _next_pay_seq():
+    global _pay_seq
+    _pay_seq += 1
+    return _pay_seq
+
+
+def _seat_count():
+    """착석 한도 — 의자 수(최대 10), 식탁당 2석 (손님_PRD 3.5)."""
+    tables = min(
+        game_state.buffet_facilities.get("table", 0),
+        DiningFurniture.MAX_TABLES,
+    )
+    chairs = min(
+        game_state.buffet_facilities.get("chair", 0),
+        DiningFurniture.MAX_CHAIRS,
+    )
+    return min(chairs, tables * 2)
+
+
+def _seat_position(index):
+    """좌석 k → 식탁 k//2, 좌우 (tx ± 56, ty) (DiningFurniture 배치 규칙)."""
+    tx, ty = DiningFurniture.TABLE_SPOTS[index // 2]
+    side = -1 if index % 2 == 0 else 1
+    return (tx + side * DiningFurniture.CHAIR_OFFSET, ty)
+
+
+def _free_seat():
+    occupied = {
+        g["seat"] for g in guests if g.get("seat") is not None
+    }
+    for index in range(_seat_count()):
+        if index not in occupied:
+            return index
+    return None
+
+
+def _assign_pay_spots():
+    members = sorted(
+        (g for g in guests if g["state"] in ("TO_PAY", "PAY_READY")),
+        key=lambda g: g.get("pay_seq", 0),
+    )
+    for index, guest in enumerate(members):
+        slot = min(index, len(PAY_QUEUE_SPOTS) - 1)
+        guest["target"] = PAY_QUEUE_SPOTS[slot]
 
 
 def _spawn_ext(x, y, direction):
@@ -212,7 +261,29 @@ def _update_interior(guest, now, dt):
             guest["state"] = "LEAVE"  # 실망 퇴장
             guest["target"] = EXIT_DOOR
             guest["since"] = now
-    # g3~g4에서 WAIT_SEAT/식사/결제 상태가 추가된다
+    elif state == "WAIT_SEAT":
+        # 빈 좌석 발생 시 배정 (만석이면 계속 대기 — 손님_PRD 3.5)
+        seat = _free_seat()
+        if seat is not None:
+            guest["seat"] = seat
+            guest["target"] = _seat_position(seat)
+            guest["state"] = "TO_TABLE"
+            guest["since"] = now
+    elif state == "TO_TABLE":
+        if _move_toward(guest, dt):
+            guest["state"] = "EATING"
+            guest["since"] = now
+    elif state == "EATING":
+        if now - guest["since"] >= EAT_BASE_SECONDS:
+            guest["seat"] = None  # 좌석 해제 → 다음 손님 착석 가능
+            guest["pay_seq"] = _next_pay_seq()
+            guest["state"] = "TO_PAY"
+            guest["since"] = now
+    elif state == "TO_PAY":
+        if _move_toward(guest, dt):
+            guest["state"] = "PAY_READY"
+            guest["since"] = now
+    # g4에서 PAY_READY 결제 처리가 추가된다
 
 
 def _animate(guest, dt):
@@ -234,6 +305,7 @@ def update():
     _last_tick = now
     _update_exterior(now, dt)
     _assign_queue_spots()
+    _assign_pay_spots()
     for guest in list(guests):
         _update_interior(guest, now, dt)
         if guest in guests:  # 퇴장으로 제거된 경우 애니메이션 생략
