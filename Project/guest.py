@@ -243,13 +243,16 @@ def _admitted_count():
 
 
 def handle_space(player):
-    """계산대 `Space` 상호작용 — y 조건 없음: 대기 손님이 있으면 1명 입장, 없으면 결제.
+    """계산대 `Space` 상호작용 — 진입 지점=입장, 결제 지점=결제(g4).
 
-    입장에 성공하지 못하면(대기 없음·의자 한도) 결제로 넘어간다.
-    위치 필터(x 범위·이동 잠금)는 main.py의 뷔페 Space 분기가 수행한다.
+    위치 필터(x/y 범위·이동 잠금)는 main.py의 뷔페 Space 분기가 수행한다.
     """
-    if _queue_count() > 0 and _admitted_count() < _seat_count():
-        # 입장 처리 (Space 1회 = 1명) — 결제 대기 + 식사(주문) 중 최대치 = 의자 수
+    if player.y >= 524:  # 계산대 위쪽 — 입장 처리 (Space 1회 = 1명)
+        if _queue_count() == 0:
+            return False
+        if _admitted_count() >= _seat_count():
+            # 결제 대기 + 식사(주문) 중 인원의 최대치 = 의자 수 (손님_PRD 3.3)
+            return False
         member = next(g for g in guests if g["state"] == "QUEUE")
         member["state"] = "TO_ORDER"
         member["target"] = ENTRY_SPOT
@@ -259,7 +262,7 @@ def handle_space(player):
         member["max_orders"] = _max_orders()
         member["bills"] = []
         return True
-    # 결제 처리 (손님_PRD 3.7)
+    # 계산대 아래쪽 — 결제 처리 (손님_PRD 3.7)
     ready = [g for g in guests if g["state"] == "PAY_READY"]
     if not ready:
         return False
