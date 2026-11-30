@@ -3,6 +3,7 @@ from pico2d import get_time, load_font, load_image
 
 import camera
 import game_state
+import sfx
 
 
 class SaveMenu:
@@ -82,6 +83,7 @@ class SaveMenu:
                 ok, msg = game_state.save_game(self.slot, name)
                 self._notify(msg)
                 if ok:
+                    sfx.play("latch")  # 저장 확정
                     self.typing = False
                     self.slot = None
             elif event.key == SDLK_BACKSPACE:
@@ -136,6 +138,8 @@ class SaveMenu:
                 return
             ok, msg = game_state.delete_save(slot)
             self._notify(msg)
+            if ok:
+                sfx.play("latch")  # 삭제 확정
             self.pending = None
             return
 

@@ -11,6 +11,7 @@ from sdl2 import (
 import camera
 import game_state
 import shop
+import sfx
 from rhythm import RhythmGame
 
 TOAST_SECONDS = 3.0  # 요리 완료 월드 알림 표시 시간
@@ -128,6 +129,7 @@ class CookMenu:
 
     def _set_quantity(self, name, quantity):
         """수량 변경: 공급 가능할 때만 적용 — 한도에서의 +1은 무시된다."""
+        sfx.play("click")
         if quantity < 0:
             return
         if self._feasible(name, quantity):
@@ -186,6 +188,7 @@ class CookMenu:
 
     def _submit(self):
         """요청 수량만큼 제작 (뷔페_PRD 3.3): 전량 검증 후 소비, 부족분은 오류 표시."""
+        sfx.play("click")
         requests = [
             (name, quantity)
             for name, quantity in self.quantities.items()

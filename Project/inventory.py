@@ -9,6 +9,7 @@ from sdl2 import (
 import camera
 import game_state
 import shop
+import sfx
 
 
 class Inventory:
@@ -52,6 +53,7 @@ class Inventory:
     def handle_event(self, event):
         if event.type == SDL_KEYDOWN and event.key == SDLK_e:
             self.open = not self.open
+            sfx.play("cloth")  # 패널 열기/닫기
             self.player.set_movement_locked(self.open)
             if not self.open:
                 self.tab = 0
