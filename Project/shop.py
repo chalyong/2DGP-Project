@@ -15,6 +15,7 @@ import camera
 import game_state
 import auto_npc
 import auto_npc
+from props import DiningFurniture
 
 
 MAX_MINERS_PER_ZONE = 10
@@ -155,6 +156,42 @@ BUFFET_SHOP_PAGES = [
             ("gold", 3),
             "buffet_facility",
             "decor",
+        ),
+    ),
+    (
+        (
+            "GREETER",
+            600,
+            "auto admit every 60s (max 1)",
+            ("stone", 10),
+            "buffet_staff",
+            "greeter",
+        ),
+        (
+            "GREETER UP",
+            400,
+            "greeter interval -10s (max Lv5)",
+            None,
+            "buffet_staff_upgrade",
+            "greeter",
+        ),
+    ),
+    (
+        (
+            "CASHIER",
+            600,
+            "auto pay every 60s (max 1)",
+            ("iron", 5),
+            "buffet_staff",
+            "cashier",
+        ),
+        (
+            "CASHIER UP",
+            400,
+            "cashier interval -10s (max Lv5)",
+            None,
+            "buffet_staff_upgrade",
+            "cashier",
         ),
     ),
 ]
@@ -455,10 +492,35 @@ class Shop:
                 self.message = f"{target.upper()} BREEDER LIMIT (1)"
                 self.message_time = get_time()
                 return
+        if kind == "buffet_staff":
+            if game_state.buffet_staff.get(target):
+                self.message = f"{target.upper()} LIMIT (1)"
+                self.message_time = get_time()
+                return
+        if kind == "buffet_staff_upgrade":
+            if not game_state.buffet_staff.get(target):
+                self.message = "HIRE STAFF FIRST"
+                self.message_time = get_time()
+                return
+            if (
+                game_state.buffet_staff.get(f"{target}_level", 0)
+                >= game_state.STAFF_MAX_LEVEL
+            ):
+                self.message = "MAX LEVEL"
+                self.message_time = get_time()
+                return
         if kind == "buffet_facility":
             # 식탁 우선 교대 구매 (뷔페_PRD 3.2): 식탁=의자 2배 확보, 의자=빈자리 존재
             chairs = game_state.buffet_facilities["chair"]
             tables = game_state.buffet_facilities["table"]
+            if target == "table" and tables >= DiningFurniture.MAX_TABLES:
+                self.message = f"MAX TABLES ({DiningFurniture.MAX_TABLES})"
+                self.message_time = get_time()
+                return
+            if target == "chair" and chairs >= DiningFurniture.MAX_CHAIRS:
+                self.message = f"MAX CHAIRS ({DiningFurniture.MAX_CHAIRS})"
+                self.message_time = get_time()
+                return
             if target == "table" and chairs < tables * 2:
                 self.message = "BUY 2 MORE CHAIRS FIRST"
                 self.message_time = get_time()
@@ -504,6 +566,10 @@ class Shop:
             game_state.breeders[target] = True
         elif kind == "buffet_facility":
             game_state.buffet_facilities[target] += 1
+        elif kind == "buffet_staff":
+            game_state.buffet_staff[target] = 1
+        elif kind == "buffet_staff_upgrade":
+            game_state.buffet_staff[f"{target}_level"] += 1
         self.message = f"PURCHASED {name}"
         self.message_time = get_time()
 
@@ -632,6 +698,26 @@ class Shop:
                 )
                 self.item_font.draw(
                     450, y, f"{owned}/1", count_color
+                )
+            if kind == "buffet_staff":
+                owned = game_state.buffet_staff.get(target, 0)
+                self.item_font.draw(
+                    450,
+                    y,
+                    f"{owned}/1",
+                    (255, 150, 120) if owned else (255, 224, 120),
+                )
+            if kind == "buffet_staff_upgrade":
+                level = game_state.buffet_staff.get(f"{target}_level", 0)
+                self.item_font.draw(
+                    450,
+                    y,
+                    f"Lv {level}/{game_state.STAFF_MAX_LEVEL}",
+                    (
+                        (255, 150, 120)
+                        if level >= game_state.STAFF_MAX_LEVEL
+                        else (255, 224, 120)
+                    ),
                 )
             if description:
                 self.description_font.draw(
