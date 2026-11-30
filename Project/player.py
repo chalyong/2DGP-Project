@@ -17,8 +17,10 @@ import sfx
 
 SPRITE_FRAME_SIZE = 64
 MINING_FRAME_COUNT = 7  # 기존 560x80 시트 규격 유지
-SPRITE_DRAW_WIDTH = 56
-SPRITE_DRAW_HEIGHT = 64
+PLAYER_SCALE = 1.5
+SPRITE_DRAW_WIDTH = round(56 * PLAYER_SCALE)
+SPRITE_DRAW_HEIGHT = round(64 * PLAYER_SCALE)
+PLAYER_DRAW_Y_OFFSET = (SPRITE_DRAW_HEIGHT - 64) // 2
 PLAYER_HEIGHT_METERS = SPRITE_DRAW_HEIGHT * camera.METERS_PER_PIXEL
 WALK_SPEED_KMH = 10
 SPRITE_TRAVEL_METERS = 1.2
@@ -233,7 +235,7 @@ class Player:
                 0,
                 "h" if self.direction == "left" else "",
                 self.x - camera.x,
-                self.y - camera.y,
+                self.y - camera.y + PLAYER_DRAW_Y_OFFSET,
                 draw_width,
                 SPRITE_DRAW_HEIGHT,
             )
@@ -247,10 +249,10 @@ class Player:
                 self.mining_image.h,
                 0,
                 "h" if self.direction == "left" else "",
-                self.x - camera.x+4,
-                self.y - camera.y+ 8,
-                SPRITE_DRAW_WIDTH + 28,
-                SPRITE_DRAW_HEIGHT + 20,
+                self.x - camera.x + round(4 * PLAYER_SCALE),
+                self.y - camera.y + PLAYER_DRAW_Y_OFFSET + round(8 * PLAYER_SCALE),
+                round((56 + 28) * PLAYER_SCALE),
+                round((64 + 20) * PLAYER_SCALE),
             )
             return
 
