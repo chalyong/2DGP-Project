@@ -42,7 +42,7 @@ STAFF_IMAGES = {
     "cashier": "assets/npc/ranch_shopkeeper.png",
 }
 STAFF_FRAME_SECONDS = 0.25
-DRAW_WIDTH, DRAW_HEIGHT = 72, 84  # 손님 기본 크기 (기존 대비 1.5배)
+DRAW_WIDTH, DRAW_HEIGHT = 64, 64  # 농장·목장 상인 렌더 크기 기준
 FRAME_SIZE = 64  # guest.png 4프레임 64x64
 
 ext_guests = []  # 기본 맵 외곽 손님
