@@ -28,6 +28,7 @@ import ranch
 import buffet
 import auto_npc
 import guest
+import sfx
 from background import Background
 from props import (
     Breeder,
@@ -326,6 +327,7 @@ def reset_world():
 def enter_mine():
     global in_mine, in_tunnel
 
+    sfx.play("door")
     in_mine = True
     in_tunnel = False
     game_world.clear()
@@ -397,6 +399,7 @@ def enter_tunnel(ore_name):
 def enter_farm():
     global in_farm
 
+    sfx.play("door")
     in_farm = True
     game_world.clear()
     camera.reset()
@@ -436,6 +439,7 @@ def enter_farm():
 
 
 def leave_farm():
+    sfx.play("door")
     reset_world()
     player.x = 480
     player.y = 300
@@ -445,6 +449,7 @@ def leave_farm():
 def enter_ranch():
     global in_ranch
 
+    sfx.play("door")
     in_ranch = True
     game_world.clear()
     camera.reset()
@@ -487,6 +492,7 @@ def enter_ranch():
 
 
 def leave_ranch():
+    sfx.play("door")
     reset_world()
     player.x = 800
     player.y = 300
@@ -496,6 +502,7 @@ def leave_ranch():
 def enter_buffet():
     global in_buffet
 
+    sfx.play("door")
     in_buffet = True
     game_world.clear()
     camera.reset()
@@ -527,6 +534,7 @@ def enter_buffet():
 
 
 def leave_buffet():
+    sfx.play("door")
     reset_world()
     player.x = 1120
     player.y = 300
@@ -536,6 +544,7 @@ def leave_buffet():
 def leave_tunnel():
     global current_tunnel
 
+    sfx.play("door")
     entrance_x = ENTRANCE_X[current_tunnel]
     current_tunnel = None
     enter_mine()
@@ -545,6 +554,7 @@ def leave_tunnel():
 
 
 def leave_mine():
+    sfx.play("door")
     reset_world()
     player.x = 1440
     player.y = 300

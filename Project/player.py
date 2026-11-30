@@ -12,8 +12,8 @@ from sdl2 import (
     SDLK_w,
 )
 from transitions import Machine
-
 import camera
+import sfx
 
 SPRITE_FRAME_SIZE = 64
 MINING_FRAME_COUNT = 7
@@ -181,6 +181,7 @@ class Player:
             return
 
         if self.state == "RUN":
+            sfx.play("footstep", cooldown=0.35)
             if self._held(SDLK_LEFT, SDLK_a):
                 self.x = max(32, self.x - self.speed * delta_time)
                 self.direction = "left"
