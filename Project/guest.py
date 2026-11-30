@@ -10,6 +10,7 @@ import auto_npc
 import camera
 import game_state
 import shop
+import sfx
 from props import DiningFurniture
 
 # --- 상수 (손님_PRD 4. 데이터 구조) ---
@@ -290,6 +291,7 @@ def _try_pay():
         return False
     target = min(ready, key=lambda g: g.get("pay_seq", 0))
     game_state.money += _pay_total(target["bills"])
+    sfx.play("coins")  # 결제 매출 (수동 Space·자동 직원 공용)
     target["state"] = "EXITING"
     target["target"] = EXIT_DOOR
     target["since"] = get_time()

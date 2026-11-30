@@ -15,6 +15,7 @@ import camera
 import game_state
 import auto_npc
 import auto_npc
+import sfx
 from props import DiningFurniture
 
 
@@ -372,6 +373,7 @@ class Shop:
             and abs(self.player.y - self.merchant.y) <= 40
         ):
             self.open = not self.open
+            sfx.play("cloth")  # 패널 열기/닫기
             self.player.set_movement_locked(self.open)
             if not self.open:
                 self.page = 0
@@ -411,6 +413,12 @@ class Shop:
                     item_y = 360 - index * 80
                     if 100 <= event.x < 700 and item_y - 40 <= y <= item_y + 20:
                         self._buy(item)
+                        if self.message and self.message.startswith(
+                            "PURCHASED"
+                        ):
+                            sfx.play("click")
+                        elif self.message:
+                            sfx.play("latch")
                         break
 
     def _page_count(self):
@@ -558,6 +566,7 @@ class Shop:
         elif kind == "ranch_animal":
             # 동물 상태는 auto_npc의 ensure_animal_population이 다음 틱에 배치한다
             game_state.animal_counts[target] += 1
+            sfx.play(target)  # 구매 동물 소리 (chicken/cow/pig)
         elif kind == "knife":
             game_state.hunting_knives += 1
         elif kind == "manager":
@@ -748,6 +757,7 @@ class Shop:
         game_state.money += total
         self.message = f"SOLD {key.upper()} x{count}  +$ {total:,}"
         self.message_time = get_time()
+        sfx.play("coins")  # 판매 매출
 
 
 
