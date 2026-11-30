@@ -151,7 +151,10 @@ class FarmZone:
         else:
             return
         # ?뚮젅?댁뼱???띾?? 媛숈? ?묒뾽 紐⑥뀡??癒쇱? ?ъ깮?쒕떎
-        if not self.player.start_farm_work(auto_npc.MOTION_SECONDS):
+        motion_kind = "plant" if kind == "plant" else "harvest"
+        if not self.player.start_farm_work(
+            auto_npc.MOTION_SECONDS, kind=motion_kind
+        ):
             return
         sfx.play("harvest")
         self.pending = (kind, index, now + auto_npc.MOTION_SECONDS)

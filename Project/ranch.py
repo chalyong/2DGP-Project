@@ -155,7 +155,9 @@ class RanchZone:
             return
         # 칼 보유 시 사냥(자원+고기), 없으면 자원만 획득
         kind = "hunt" if game_state.hunting_knives > 0 else "collect"
-        if not self.player.start_farm_work(auto_npc.MOTION_SECONDS):
+        if not self.player.start_farm_work(
+            auto_npc.MOTION_SECONDS, kind="collect"
+        ):
             return
         self.pending = (kind, now + auto_npc.MOTION_SECONDS, in_cooldown)
 

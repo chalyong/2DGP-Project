@@ -16,7 +16,7 @@ import camera
 import sfx
 
 SPRITE_FRAME_SIZE = 64
-MINING_FRAME_COUNT = 9  # 재생성 시트:9프레임(78x78 정사각)
+MINING_FRAME_COUNT = 7  # 기존 560x80 시트 규격 유지
 SPRITE_DRAW_WIDTH = 56
 SPRITE_DRAW_HEIGHT = 64
 PLAYER_HEIGHT_METERS = SPRITE_DRAW_HEIGHT * camera.METERS_PER_PIXEL
@@ -41,7 +41,7 @@ class Player:
     idle_image = None
     run_image = None
     mining_image = None
-    farm_work_image = None
+    farm_work_images = {}
 
     def __init__(self):
         self.x = 64
@@ -73,14 +73,14 @@ class Player:
         self.farm_work_frame = 0
         self.farm_work_timer = 0.0
         self.farm_work_duration = 0.0
-        if Player.farm_work_image is None:
-            Player.farm_work_image = load_image("assets/player/player_harvest.png")
-        self.farm_work_image = Player.farm_work_image
-        # 균일 정사각 프레임 시트(재생성분): 프레임 수 = 폭/높이 (예: 702x78 → 9프레임)
-        fh = self.farm_work_image.h
-        count = max(1, self.farm_work_image.w // fh)
-        self.farm_work_frames = tuple((i * fh, fh) for i in range(count))
-        self.farm_work_image_height = fh
+        self.farm_work_kind = "harvest"
+        self.farm_work_frames = (
+            (58, 458),
+            (593, 397),
+            (1172, 373),
+            (1716, 309),
+        )
+        self.farm_work_image_height = 512
         self.machine = Machine(
             model=self,
             states=["IDLE", "RUN"],
@@ -123,10 +123,16 @@ class Player:
         self.pressed_keys.clear()
         self._update_state()
 
-    def start_farm_work(self, duration):
-        """씨앗 심기·수확 동작 모션. 이미 다른 동작 중이면 False."""
+    def start_farm_work(self, duration, kind="harvest"):
+        """농사 모션 시작. kind는 harvest, plant 또는 collect."""
         if self.farm_work or self.mining:
             return False
+        self.farm_work_kind = kind if kind in ("harvest", "plant", "collect") else "harvest"
+        if self.farm_work_kind not in Player.farm_work_images:
+            Player.farm_work_images[self.farm_work_kind] = load_image(
+                f"assets/player/player_{self.farm_work_kind}.png"
+            )
+        self.farm_work_image = Player.farm_work_images[self.farm_work_kind]
         self.farm_work = True
         self.farm_work_frame = 0
         self.farm_work_timer = 0.0
