@@ -15,8 +15,10 @@ from transitions import Machine
 import camera
 import sfx
 
-SPRITE_FRAME_SIZE = 64
-MINING_FRAME_COUNT = 7  # 기존 560x80 시트 규격 유지
+SPRITE_FRAME_SIZE = 108
+WALK_FRAME_COUNT = 8
+MINING_FRAME_COUNT = 9
+FARM_WORK_FRAME_COUNT = 9
 PLAYER_SCALE = 1.5
 SPRITE_DRAW_WIDTH = round(56 * PLAYER_SCALE)
 SPRITE_DRAW_HEIGHT = round(64 * PLAYER_SCALE)
@@ -76,13 +78,11 @@ class Player:
         self.farm_work_timer = 0.0
         self.farm_work_duration = 0.0
         self.farm_work_kind = "harvest"
-        self.farm_work_frames = (
-            (58, 458),
-            (593, 397),
-            (1172, 373),
-            (1716, 309),
+        self.farm_work_frames = tuple(
+            (index * SPRITE_FRAME_SIZE, SPRITE_FRAME_SIZE)
+            for index in range(FARM_WORK_FRAME_COUNT)
         )
-        self.farm_work_image_height = 512
+        self.farm_work_image_height = SPRITE_FRAME_SIZE
         self.machine = Machine(
             model=self,
             states=["IDLE", "RUN"],
@@ -212,8 +212,9 @@ class Player:
             if self.state == "RUN"
             else IDLE_FRAME_DURATION_SECONDS
         )
+        frame_count = WALK_FRAME_COUNT if self.state == "RUN" else 4
         while self.frame_timer >= frame_duration:
-            self.frame = (self.frame + 1) % 4
+            self.frame = (self.frame + 1) % frame_count
             self.frame_timer -= frame_duration
 
     def set_movement_locked(self, locked):
@@ -251,15 +252,18 @@ class Player:
                 "h" if self.direction == "left" else "",
                 self.x - camera.x + round(4 * PLAYER_SCALE),
                 self.y - camera.y + PLAYER_DRAW_Y_OFFSET + round(8 * PLAYER_SCALE),
-                round((56 + 28) * PLAYER_SCALE),
-                round((64 + 20) * PLAYER_SCALE),
+                round(SPRITE_FRAME_SIZE * PLAYER_SCALE),
+                round(SPRITE_FRAME_SIZE * PLAYER_SCALE),
             )
             return
 
         image = self.run_image if self.state == "RUN" else self.idle_image
+        frame_index = (
+            self.frame % WALK_FRAME_COUNT if self.state == "RUN" else self.frame % 4
+        )
         flip = "h" if self.direction == "left" else ""
         image.clip_composite_draw(
-            self.frame * SPRITE_FRAME_SIZE,
+            frame_index * SPRITE_FRAME_SIZE,
             0,
             SPRITE_FRAME_SIZE,
             SPRITE_FRAME_SIZE,
