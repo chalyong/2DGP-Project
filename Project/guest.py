@@ -386,6 +386,7 @@ def _update_interior(guest, now, dt):
             guest["since"] = now
     elif state == "TO_TABLE":
         if _move_toward(guest, dt):
+            guest["facing"] = "right" if guest["seat"] % 2 == 0 else "left"
             guest["state"] = "EATING"
             guest["since"] = now
     elif state == "EATING":
