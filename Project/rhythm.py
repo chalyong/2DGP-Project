@@ -7,6 +7,7 @@ from sdl2 import SDL_KEYDOWN, SDLK_d, SDLK_f, SDLK_j, SDLK_k
 
 import game_state
 import shop
+import sfx
 
 PANEL_CENTER_X = 400
 PANEL_WIDTH = 340
@@ -83,6 +84,7 @@ class RhythmGame:
         if event.type != SDL_KEYDOWN or event.key not in LANE_KEYS:
             return
         lane = LANE_KEYS.index(event.key)
+        sfx.play("rhythm")  # 키 누를 때마다 (미스 시엔 miss가 함께)
         now = get_time()
         best = None
         best_delta = None
@@ -130,6 +132,7 @@ class RhythmGame:
 
     def _register_miss(self, now):
         """MISS 판정: 콤보 끊김·집계 증가·라벨 표시."""
+        sfx.play("rhythm_miss")  # MISS 발생 시만
         self.miss_count += 1
         self.combo = 0
         self.last_label = "MISS"
