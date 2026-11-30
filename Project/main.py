@@ -617,7 +617,6 @@ if __name__ == "__main__":
     setup_fullscreen()
     start_background_music()
     reset_world()
-    enter_buffet()
     try:
         while running:
             handle_events()
