@@ -16,7 +16,7 @@ import camera
 import sfx
 
 SPRITE_FRAME_SIZE = 64
-MINING_FRAME_COUNT = 7
+MINING_FRAME_COUNT = 9  # 재생성 시트:9프레임(78x78 정사각)
 SPRITE_DRAW_WIDTH = 56
 SPRITE_DRAW_HEIGHT = 64
 PLAYER_HEIGHT_METERS = SPRITE_DRAW_HEIGHT * camera.METERS_PER_PIXEL
@@ -76,14 +76,11 @@ class Player:
         if Player.farm_work_image is None:
             Player.farm_work_image = load_image("assets/player/player_harvest.png")
         self.farm_work_image = Player.farm_work_image
-        # player_harvest.png: 4프레임 (원본 여백 제외 콘텐츠 기준 left, width / 높이 512)
-        self.farm_work_frames = (
-            (58, 458),
-            (593, 397),
-            (1172, 373),
-            (1716, 309),
-        )
-        self.farm_work_image_height = self.farm_work_image.h
+        # 균일 정사각 프레임 시트(재생성분): 프레임 수 = 폭/높이 (예: 702x78 → 9프레임)
+        fh = self.farm_work_image.h
+        count = max(1, self.farm_work_image.w // fh)
+        self.farm_work_frames = tuple((i * fh, fh) for i in range(count))
+        self.farm_work_image_height = fh
         self.machine = Machine(
             model=self,
             states=["IDLE", "RUN"],
@@ -174,9 +171,12 @@ class Player:
                 self.farm_work_timer = 0.0
                 self.farm_work_frame = 0
             else:
-                frame_duration = self.farm_work_duration / 4
+                frame_duration = self.farm_work_duration / len(
+                    self.farm_work_frames
+                )
                 self.farm_work_frame = min(
-                    3, int(self.farm_work_timer / frame_duration)
+                    len(self.farm_work_frames) - 1,
+                    int(self.farm_work_timer / frame_duration),
                 )
             return
 
