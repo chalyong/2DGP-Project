@@ -130,12 +130,13 @@ def _assign_pay_spots():
         guest["target"] = PAY_QUEUE_SPOTS[slot]
 
 
-def _spawn_ext(x, y, direction):
+def _spawn_ext(x, y, direction, appearance=None):
     ext_guests.append(
         {
             "x": x,
             "y": y,
             "dir": direction,
+            "appearance": appearance or random.randint(1, 5),
             "facing": "left" if direction < 0 else "right",
             "frame": 0,
             "frame_timer": 0.0,
@@ -172,11 +173,12 @@ def _arrived_queue_guests():
     return result
 
 
-def _enter_from_exterior():
-    """외곽 손님 입장 성공 → 입구 앞 대기줄로 이동."""
+def _enter_from_exterior(appearance=1):
+    """외곽 손님 입장 성공 → 같은 외관으로 입구 앞 대기줄에 소환."""
     guests.append(
         {
             "state": "QUEUE",
+            "appearance": appearance,
             "x": EXIT_DOOR[0],
             "y": EXIT_DOOR[1],
             "target": QUEUE_SPOTS[0],
@@ -217,7 +219,7 @@ def _update_exterior(now, dt):
         if _queue_count() >= QUEUE_MAX:
             continue  # 대기줄 가득 → 이번만 건너뛰고 다음 간격에 재시도
         if random.random() < _entry_chance():
-            _enter_from_exterior()
+            _enter_from_exterior(guest.get("appearance", 1))
             ext_guests.remove(guest)
 
 
@@ -254,6 +256,7 @@ def _return_to_world(guest):
         BUFFET_DOOR[0],
         BUFFET_DOOR[1] + random.uniform(-20, 20),
         random.choice((-1, 1)),
+        guest.get("appearance", 1),
     )
 
 
@@ -456,14 +459,21 @@ def clear():
 class GuestLayer:
     """손님 렌더 레이어 (scene: "ext"=기본 맵 / "interior"=뷔페 내부)."""
 
-    image = None
+    images = {}
     font = None
     staff_images = {}
 
+    @classmethod
+    def image_for(cls, appearance):
+        appearance = min(5, max(1, int(appearance)))
+        if appearance not in cls.images:
+            cls.images[appearance] = load_image(
+                f"assets/npc/guest_{appearance}.png"
+            )
+        return cls.images[appearance]
+
     def __init__(self, scene):
         self.scene = scene
-        if GuestLayer.image is None:
-            GuestLayer.image = load_image("assets/npc/guest.png")
         if GuestLayer.font is None:
             GuestLayer.font = load_font(
                 r"C:\Windows\Fonts\consolab.ttf", 14
@@ -478,7 +488,8 @@ class GuestLayer:
             flip = "h" if guest["facing"] == "left" else ""
             sx = guest["x"] - camera.x
             sy = guest["y"] - camera.y
-            GuestLayer.image.clip_composite_draw(
+            image = self.image_for(guest.get("appearance", 1))
+            image.clip_composite_draw(
                 guest["frame"] * FRAME_SIZE,
                 0,
                 FRAME_SIZE,
