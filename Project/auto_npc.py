@@ -9,6 +9,7 @@ import camera
 import farm
 import game_state
 import ranch
+import sfx
 from player import WALK_SPEED_PIXELS_PER_SECOND
 
 
@@ -254,12 +255,14 @@ def _start_motion(f, now, action):
     f["moving"] = False
     f["frame"] = 0
     f["frame_timer"] = 0.0
+    sfx.play("harvest")  # 수확/심기 동작 중에만 재생 (종료 시 stop)
 
 
 def _apply_action(f, now):
     """모션 종료 시점에 심기/수확 결과를 적용한다 (상태 재검증은 공통 함수가 수행)."""
     kind, index = f["action"]
     game_state.apply_farm_work(f["crop"], kind, index, now)
+    sfx.stop("harvest")
 
 
 def _random_spot(crop):
@@ -375,6 +378,7 @@ def _apply_manager_collect(m, now):
     game_state.collected_items[resource] += amount
     game_state.animal_cooldowns[animal] = now
     game_state.ranch_events.append((animal, resource, amount))
+    sfx.play(animal)  # 동물 소리 (달걀/우유/버섯 획득)
 
 
 def _update_breeder(now):
@@ -393,6 +397,7 @@ def _update_breeder(now):
         count = game_state.animal_counts[animal]
         if 2 <= count < game_state.ANIMAL_LIMIT_PER_ZONE:
             game_state.animal_counts[animal] += 1
+            sfx.play(animal)  # 교배 완료 — 해당 동물 소리
 
 
 def _update_managers(now):

@@ -6,6 +6,7 @@ from sdl2 import SDL_KEYDOWN, SDLK_SPACE
 import auto_npc
 import camera
 import game_state
+import sfx
 
 SIZE = 880
 EXIT = (440, 790)  # 중앙 상단
@@ -188,6 +189,7 @@ class RanchZone:
             game_state.collected_items[resource] += amount
             game_state.animal_cooldowns[self.animal] = now
             note_parts.append(f"{resource.upper()} * {amount}")
+            sfx.play(self.animal)  # 동물 소리 (달걀/우유/버섯 획득)
         # 모션 종료 시점에 칼이 남으면 min(칼 수, 동물 수)만큼 사냥
         # (동물·고기·칼 모두 같은 수만큼 감소, 칼이 더 많으면 동물 수만큼만)
         # 쿨다운 중 사냥은 고기만 획득, 쿨다운은 유지 (목장_PRD 3.3)
@@ -195,6 +197,7 @@ class RanchZone:
             kill = min(game_state.hunting_knives, amount)
             meat = MEAT[self.animal]
             game_state.hunting_knives -= kill
+            sfx.play("knife")  # 사냥(칼 사용)
             game_state.animal_counts[self.animal] -= kill
             for _ in range(kill):
                 auto_npc.remove_animal(self.animal)
