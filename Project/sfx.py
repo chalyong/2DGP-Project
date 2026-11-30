@@ -5,7 +5,7 @@ import os
 import random
 
 from pico2d import get_time
-from sdl2.mixer import (
+from sdl2.sdlmixer import (
     Mix_AllocateChannels,
     Mix_HaltChannel,
     Mix_LoadWAV,
