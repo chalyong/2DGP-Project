@@ -35,6 +35,12 @@ EXIT_DOOR = (440, 40)
 BUFFET_DOOR = (1120, 300)  # 기본 맵 뷔페 위치 — 퇴장 소환 지점
 EXT_Y_RANGE = (270, 330)
 ANIM_FRAME_SECONDS = 0.15
+STAFF_POSITIONS = {"greeter": (150, 545), "cashier": (150, 490)}  # 계산대 좌측
+STAFF_IMAGES = {
+    "greeter": "assets/npc/mine_merchant_idle.png",
+    "cashier": "assets/npc/ranch_shopkeeper.png",
+}
+STAFF_FRAME_SECONDS = 0.25
 DRAW_WIDTH, DRAW_HEIGHT = 72, 84  # 손님 기본 크기 (기존 대비 1.5배)
 FRAME_SIZE = 64  # guest.png 4프레임 64x64
 
@@ -43,6 +49,7 @@ guests = []  # 뷔페 내부 손님
 _last_tick = 0.0
 _ext_spawn_elapsed = 0.0
 _pay_seq = 0  # 결제줄 입장 순서
+staff_elapsed = {"greeter": 0.0, "cashier": 0.0}  # 직원 자동 처리 경과 (비저장)
 
 
 def _next_pay_seq():
@@ -258,28 +265,26 @@ def _admitted_count():
     )
 
 
-def handle_space(player):
-    """계산대 `Space` 상호작용 — 진입 지점=입장, 결제 지점=결제(g4).
+def _try_admit():
+    """대기 손님 1명 입장 — Space와 입장 직원이 공용 (손님_PRD 3.3/3.10)."""
+    arrived = _arrived_queue_guests()
+    if not arrived:
+        return False  # 계산대 앞 도착 손님부터 입장 허용 (도착 전 비활성)
+    if _admitted_count() >= _seat_count():
+        return False  # 결제 대기 + 식사(주문) 중 최대치 = 의자 수 (손님_PRD 3.3)
+    member = arrived[0]
+    member["state"] = "TO_ORDER"
+    member["target"] = ENTRY_SPOT
+    member["since"] = get_time()
+    # 총 주문 횟수 확정 (손님_PRD 3.6 — 의자 효과 포함)
+    member["orders_done"] = 0
+    member["max_orders"] = _max_orders()
+    member["bills"] = []
+    return True
 
-    위치 필터(x/y 범위·이동 잠금)는 main.py의 뷔페 Space 분기가 수행한다.
-    """
-    if player.y >= 524:  # 계산대 위쪽 — 입장 처리 (Space 1회 = 1명)
-        arrived = _arrived_queue_guests()
-        if not arrived:
-            return False  # 계산대 앞 도착 손님부터 입장 허용 (도착 전 비활성)
-        if _admitted_count() >= _seat_count():
-            # 결제 대기 + 식사(주문) 중 인원의 최대치 = 의자 수 (손님_PRD 3.3)
-            return False
-        member = arrived[0]
-        member["state"] = "TO_ORDER"
-        member["target"] = ENTRY_SPOT
-        member["since"] = get_time()
-        # 총 주문 횟수 확정 (손님_PRD 3.6 — 의자 효과 포함)
-        member["orders_done"] = 0
-        member["max_orders"] = _max_orders()
-        member["bills"] = []
-        return True
-    # 계산대 아래쪽 — 결제 처리 (손님_PRD 3.7)
+
+def _try_pay():
+    """결제줄 앞 손님 계산 — Space와 결제 직원이 공용 (손님_PRD 3.7/3.10)."""
     ready = [g for g in guests if g["state"] == "PAY_READY"]
     if not ready:
         return False
@@ -289,6 +294,37 @@ def handle_space(player):
     target["target"] = EXIT_DOOR
     target["since"] = get_time()
     return True
+
+
+def handle_space(player):
+    """계산대 `Space` 상호작용 — 위쪽=입장, 아래쪽=결제.
+
+    위치 필터(x/y 범위·이동 잠금)는 main.py의 뷔페 Space 분기가 수행한다.
+    """
+    if player.y >= 524:  # 계산대 위쪽 — 입장 처리 (Space 1회 = 1명)
+        return _try_admit()
+    # 계산대 아래쪽 — 결제 처리 (손님_PRD 3.7)
+    return _try_pay()
+
+
+def _staff_interval(kind):
+    """직원 자동 처리 주기 — 업그레이드당 10초 감소, 레벨5에서 10초 (손님_PRD 3.10)."""
+    level = game_state.buffet_staff.get(f"{kind}_level", 0)
+    return (
+        game_state.STAFF_BASE_INTERVAL
+        - game_state.STAFF_UPGRADE_STEP * level
+    )
+
+
+def _update_staff(dt):
+    """고용된 직원이 주기마다 자동 처리 (PRD 8단계 — 1분에 1회)."""
+    for kind, action in (("greeter", _try_admit), ("cashier", _try_pay)):
+        if not game_state.buffet_staff.get(kind):
+            continue
+        staff_elapsed[kind] += dt
+        if staff_elapsed[kind] >= _staff_interval(kind):
+            staff_elapsed[kind] = 0.0
+            action()
 
 
 def _finish_to_pay(guest, now):
@@ -400,6 +436,7 @@ def update():
     _update_exterior(now, dt)
     _assign_queue_spots()
     _assign_pay_spots()
+    _update_staff(dt)
     for guest in list(guests):
         _update_interior(guest, now, dt)
         if guest in guests:  # 퇴장으로 제거된 경우 애니메이션 생략
@@ -407,9 +444,11 @@ def update():
 
 
 def clear():
-    """로드 후 초기화 (손님_PRD 3.10)."""
+    """로드 후 초기화 (손님_PRD 3.11)."""
     ext_guests.clear()
     guests.clear()
+    staff_elapsed["greeter"] = 0.0
+    staff_elapsed["cashier"] = 0.0
 
 
 class GuestLayer:
@@ -417,6 +456,7 @@ class GuestLayer:
 
     image = None
     font = None
+    staff_images = {}
 
     def __init__(self, scene):
         self.scene = scene
@@ -479,7 +519,31 @@ class GuestLayer:
                         prefer_item=True,
                     )
         if self.scene == "interior":
+            self._draw_staff()
             self._draw_hints()
+
+    def _draw_staff(self):
+        """고용된 직원 표시 (손님_PRD 3.10)."""
+        for kind, (x, y) in STAFF_POSITIONS.items():
+            if not game_state.buffet_staff.get(kind):
+                continue
+            image = GuestLayer.staff_images.get(kind)
+            if image is None:
+                image = load_image(STAFF_IMAGES[kind])
+                GuestLayer.staff_images[kind] = image
+            frame = int(get_time() / STAFF_FRAME_SECONDS) % 4
+            image.clip_composite_draw(
+                frame * FRAME_SIZE,
+                0,
+                FRAME_SIZE,
+                FRAME_SIZE,
+                0,
+                "",
+                x - camera.x,
+                y - camera.y,
+                DRAW_WIDTH,
+                DRAW_HEIGHT,
+            )
 
     def _draw_hints(self):
         """실행 가능한 상호작용 지점 힌트 (손님_PRD g6). 바닥과 겹치지 않는 노란색."""
