@@ -6,6 +6,7 @@ from sdl2 import SDL_KEYDOWN, SDLK_SPACE
 import camera
 import auto_npc
 import game_state
+import sfx
 
 
 FARMER_FRAME_DURATION = 0.15
@@ -152,6 +153,7 @@ class FarmZone:
         # ?뚮젅?댁뼱???띾?? 媛숈? ?묒뾽 紐⑥뀡??癒쇱? ?ъ깮?쒕떎
         if not self.player.start_farm_work(auto_npc.MOTION_SECONDS):
             return
+        sfx.play("harvest")
         self.pending = (kind, index, now + auto_npc.MOTION_SECONDS)
 
     def update(self):
@@ -162,6 +164,7 @@ class FarmZone:
         if now < done_at:
             return
         self.pending = None
+        sfx.stop("harvest")  # 동작 종료 — 재생 중이면 정지 (손님_PRD 사운드 규칙)
         amount = game_state.harvest_yield(self.crop)
         applied = game_state.apply_farm_work(self.crop, kind, index, now)
         if applied and kind == "harvest":
