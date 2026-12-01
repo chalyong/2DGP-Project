@@ -138,7 +138,7 @@ BUFFET_SHOP_PAGES = [
         (
             "CHAIR",
             100,
-            "chair +1 (guests stay longer)",
+            "seat +1 (max 10)",
             ("stone", 5),
             "buffet_facility",
             "chair",
@@ -146,7 +146,7 @@ BUFFET_SHOP_PAGES = [
         (
             "TABLE",
             300,
-            "table +1 (guests eat faster)",
+            "table +1 (seats x2 per table)",
             ("iron", 5),
             "buffet_facility",
             "table",
@@ -158,6 +158,32 @@ BUFFET_SHOP_PAGES = [
             ("gold", 3),
             "buffet_facility",
             "decor",
+        ),
+    ),
+    (
+        (
+            "DRINK DISPENSER",
+            400,
+            "+10% extra meal chance (max 4)",
+            ("gold", 2),
+            "buffet_facility",
+            "dispenser",
+        ),
+        (
+            "SMALL FLOWER",
+            250,
+            "eat time -10% (max = tables)",
+            ("iron", 3),
+            "buffet_facility",
+            "flower_small",
+        ),
+        (
+            "LARGE FLOWER",
+            800,
+            "payment +20% (max 10)",
+            ("gold", 5),
+            "buffet_facility",
+            "flower_large",
         ),
     ),
     (
@@ -268,6 +294,12 @@ def item_image(name, prefer_item=False):
         return "assets/buildings/buffet_chair.png", None
     if upper == "TABLE":
         return "assets/buildings/buffet_table.png", None
+    if upper == "DRINK DISPENSER":
+        return "assets/buildings/buffet_dispenser.png", None
+    if upper == "SMALL FLOWER":
+        return "assets/item/flower_pot_small.png", None
+    if upper == "LARGE FLOWER":
+        return "assets/item/flower_pot_large.png", None
     if upper in ("DECOR", "DECOR UP"):
         # 장식은 전용 아이콘이 없어 화분으로 표시
         return "assets/item/decor_plant.png", None
@@ -555,6 +587,22 @@ class Shop:
                 return
             if target == "chair" and chairs >= tables * 2:
                 self.message = "BUY TABLE FIRST"
+                self.message_time = get_time()
+                return
+            facilities = game_state.buffet_facilities
+            if target == "dispenser" and facilities.get("dispenser", 0) >= 4:
+                self.message = "MAX DISPENSERS (4)"
+                self.message_time = get_time()
+                return
+            if (
+                target == "flower_small"
+                and facilities.get("flower_small", 0) >= tables
+            ):
+                self.message = "MAX FLOWERS (TABLES)"
+                self.message_time = get_time()
+                return
+            if target == "flower_large" and facilities.get("flower_large", 0) >= 10:
+                self.message = "MAX POTS (10)"
                 self.message_time = get_time()
                 return
         if game_state.money < price:

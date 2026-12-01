@@ -1,6 +1,7 @@
 """장면 장식 오브젝트: 건물 외관·출입구·상인 (이미지 + 좌표 드로우)."""
 from pico2d import get_time, load_font, load_image
 
+import buffet
 import camera
 import game_state
 
@@ -328,6 +329,9 @@ class DiningFurniture:
 
     table_image = None
     chair_image = None
+    dispenser_image = None
+    flower_small_image = None
+    flower_large_image = None
 
     def __init__(self):
         if DiningFurniture.table_image is None:
@@ -338,19 +342,26 @@ class DiningFurniture:
             DiningFurniture.chair_image = load_image(
                 "assets/buildings/buffet_chair.png"
             )
+        if DiningFurniture.dispenser_image is None:
+            DiningFurniture.dispenser_image = load_image(
+                "assets/buildings/buffet_dispenser.png"
+            )
+        if DiningFurniture.flower_small_image is None:
+            DiningFurniture.flower_small_image = load_image(
+                "assets/item/flower_pot_small.png"
+            )
+        if DiningFurniture.flower_large_image is None:
+            DiningFurniture.flower_large_image = load_image(
+                "assets/item/flower_pot_large.png"
+            )
 
     def update(self):
         pass
 
     def draw(self):
-        tables = min(
-            game_state.buffet_facilities.get("table", 0),
-            self.MAX_TABLES,
-        )
-        chairs = min(
-            game_state.buffet_facilities.get("chair", 0),
-            self.MAX_CHAIRS,
-        )
+        facilities = game_state.buffet_facilities
+        tables = min(facilities.get("table", 0), self.MAX_TABLES)
+        chairs = min(facilities.get("chair", 0), self.MAX_CHAIRS)
         for index in range(tables):
             tx, ty = self.TABLE_SPOTS[index]
             DiningFurniture.table_image.draw(tx - camera.x, ty - camera.y)
@@ -361,6 +372,28 @@ class DiningFurniture:
             DiningFurniture.chair_image.draw(
                 tx + side * self.CHAIR_OFFSET - camera.x,
                 ty - camera.y,
+            )
+        # 음료 디스펜서 —뷔페 곳곳 (최대 4)
+        for index in range(
+            min(facilities.get("dispenser", 0), len(buffet.DISPENSER_SPOTS))
+        ):
+            dx, dy = buffet.DISPENSER_SPOTS[index]
+            DiningFurniture.dispenser_image.draw(
+                dx - camera.x, dy - camera.y, 48, 64
+            )
+        # 큰 화분 — 벽 라인 (최대 10)
+        for index in range(
+            min(facilities.get("flower_large", 0), len(buffet.WALL_POT_SPOTS))
+        ):
+            px, py = buffet.WALL_POT_SPOTS[index]
+            DiningFurniture.flower_large_image.draw(
+                px - camera.x, py - camera.y, 44, 86
+            )
+        # 작은 꽃화분 — 식탁 위 (식탁 수만큼)
+        for index in range(min(facilities.get("flower_small", 0), tables)):
+            tx, ty = self.TABLE_SPOTS[index]
+            DiningFurniture.flower_small_image.draw(
+                tx - camera.x, ty + 6 - camera.y, 26, 42
             )
 
 

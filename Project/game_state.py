@@ -179,7 +179,16 @@ npc_manager_counts = {}
 
 # 뷔페 시설 보유 수량 (뷔페_PRD 3.2 — b5 선행 규칙의 기준)
 # 시작 시설: 식탁 1, 의자 2. 식탁=보유 의자 ≥ 식탁×2, 의자=빈자리(의자 < 식탁×2) 존재
-BUFFET_FACILITIES_START = {"chair": 2, "table": 1, "decor": 0}
+# 의자·식탁은 좌석만 늘린다 (특수 효과 제거 — 손님_PRD 3.8 재정의)
+# 신규: 음료 디스펜서(추가 식사) · 작은 꽃화분(식사 속도) · 큰 화분(결제)
+BUFFET_FACILITIES_START = {
+    "chair": 2,
+    "table": 1,
+    "decor": 0,
+    "dispenser": 0,
+    "flower_small": 0,
+    "flower_large": 0,
+}
 buffet_facilities = dict(BUFFET_FACILITIES_START)
 
 # 직원 자동화 (PRD 8단계 — 손님_PRD 3.10): 입장·결제 각 1명, 주기 업그레이드 5회
@@ -399,6 +408,8 @@ def load_game(slot=1):
     buffet_facilities.update(
         state.get("buffet_facilities") or BUFFET_FACILITIES_START
     )
+    for key in BUFFET_FACILITIES_START:  # 구버전 저장에 신규 시설 키 보완
+        buffet_facilities.setdefault(key, 0)
     buffet_staff.clear()
     buffet_staff.update(state.get("buffet_staff", {}))
     for key in ("greeter", "cashier", "greeter_level", "cashier_level"):

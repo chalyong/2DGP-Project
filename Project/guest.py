@@ -84,14 +84,32 @@ def _decor_count():
     return max(0, game_state.buffet_facilities.get("decor", 0))
 
 
+def _dispenser_count():
+    """음료 디스펜서 (최대 4 — 추가 식사 확률)."""
+    return min(max(0, game_state.buffet_facilities.get("dispenser", 0)), 4)
+
+
+def _flower_small_count():
+    """작은 꽃화분 — 식탁 수만큼 (식사 속도)."""
+    return min(
+        max(0, game_state.buffet_facilities.get("flower_small", 0)),
+        _table_count(),
+    )
+
+
+def _flower_large_count():
+    """큰 화분 — 최대 10 (결제 금액)."""
+    return min(max(0, game_state.buffet_facilities.get("flower_large", 0)), 10)
+
+
 def _seat_count():
     """착석 한도 — 의자 수(최대 10), 식탁당 2석 (손님_PRD 3.5)."""
     return min(_chair_count(), _table_count() * 2)
 
 
 def _eat_seconds():
-    """식사 시간 — 식탁 +1마다 ×0.85, 최소 2초 (손님_PRD 3.8)."""
-    return max(2.0, EAT_BASE_SECONDS * (0.85 ** max(0, _table_count() - 1)))
+    """식사 시간 — 작은 꽃화분 +1마다 ×0.9, 최소 2초 (식탁 효과는 제거)."""
+    return max(2.0, EAT_BASE_SECONDS * (0.9 ** _flower_small_count()))
 
 
 def _entry_chance():
@@ -100,14 +118,18 @@ def _entry_chance():
 
 
 def _max_orders():
-    """총 주문 횟수 — 의자 +1/4개마다 상한 증가, 최대 5 (손님_PRD 3.6/3.8)."""
-    return 1 + random.randint(0, 2 + _chair_count() // 4)
+    """총 주문 횟수 — 기본 1~3, 음료 디스펜서당 추가 식사 확률 +10% (최대 5)."""
+    orders = 1 + random.randint(0, 2)
+    for _ in range(_dispenser_count()):
+        if random.random() < 0.10:
+            orders += 1
+    return min(5, orders)
 
 
 def _pay_total(bills):
-    """결제 금액 — Σ판매가 × (1 + 0.1 × 장식), 버림 (손님_PRD 3.7/3.8)."""
+    """결제 금액 — Σ판매가 × (1 + 0.1 × 장식 + 0.2 × 큰 화분), 버림."""
     raw = sum(game_state.DISH_PRICES.get(name, 0) for name in bills)
-    return int(raw * (1 + 0.10 * _decor_count()))
+    return int(raw * (1 + 0.10 * _decor_count() + 0.20 * _flower_large_count()))
 
 
 def _seat_position(index):
