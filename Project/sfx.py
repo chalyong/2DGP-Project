@@ -93,3 +93,12 @@ def stop(key):
             Mix_HaltChannel(channel)
     except Exception:
         return
+
+
+def stop_all():
+    """모든 효과음을 정지한다 (지역 이동 시 — 잔향 제거)."""
+    try:
+        _channels.clear()
+        Mix_HaltChannel(-1)  # 전체 채널 정지
+    except Exception:
+        return

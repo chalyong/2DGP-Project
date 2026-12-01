@@ -124,7 +124,7 @@ class Miner:
 
 MAX_PER_ZONE = 3
 SPEED_RATIO = 0.5  # 플레이어 속도의 절반 (동물도 동일 배율)
-MOTION_SECONDS = 2.0  # 수확·심기 동작 모션 전체 시간 (스프라이트 4프레임과 동일)
+MOTION_SECONDS = 1.0  # 수확·심기 동작 모션 전체 시간 (스프라이트 4프레임과 동일)
 
 states = []
 

@@ -460,6 +460,7 @@ def update():
 def reset_world():
     global background, player, inventory, in_mine, in_tunnel, in_farm, in_ranch, in_buffet
 
+    sfx.stop_all()  # 지역 이동 — 남은 효과음 종료
     in_mine = False
     in_tunnel = False
     in_farm = False
@@ -492,6 +493,7 @@ def reset_world():
 def enter_mine():
     global in_mine, in_tunnel
 
+    sfx.stop_all()
     sfx.play("door")
     in_mine = True
     in_tunnel = False
@@ -529,6 +531,7 @@ def enter_mine():
 def enter_tunnel(ore_name):
     global in_tunnel, current_tunnel
 
+    sfx.stop_all()
     in_tunnel = True
     current_tunnel = ore_name
     game_world.clear()
@@ -564,6 +567,7 @@ def enter_tunnel(ore_name):
 def enter_farm():
     global in_farm
 
+    sfx.stop_all()
     sfx.play("door")
     in_farm = True
     auto_npc.in_farm = True
@@ -615,6 +619,7 @@ def leave_farm():
 def enter_ranch():
     global in_ranch
 
+    sfx.stop_all()
     sfx.play("door")
     in_ranch = True
     auto_npc.in_ranch = True
@@ -669,6 +674,7 @@ def leave_ranch():
 def enter_buffet():
     global in_buffet
 
+    sfx.stop_all()
     sfx.play("door")
     in_buffet = True
     game_world.clear()
