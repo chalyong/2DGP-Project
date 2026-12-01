@@ -43,21 +43,21 @@ DEFAULT_ORE_SELL_ROWS = tuple(
 )
 
 # 농사지 판매 (작물 — 가격 기본값, 농장_PRD 7장 결정사항)
-# 농사는 1작물 3분 주기 — 티어별 분당 이득(500/1,000/2,000원)×3분 = 개당가
+# 농사는 1세트 25개(5x5) 3분 주기 — 티어별 분당 이득(500/1,000/2,000원)×3÷25
 FARM_SELL_PAGES = (
     (
-        ("wheat", 1500, "resource"),  # 1티어 (500원/분)
-        ("potato", 3000, "resource"),  # 2티어 (1,000원/분)
-        ("strawberry", 6000, "resource"),  # 3티어 (2,000원/분)
+        ("wheat", 60, "resource"),  # 1티어 (500원/분)
+        ("potato", 120, "resource"),  # 2티어 (1,000원/분)
+        ("strawberry", 240, "resource"),  # 3티어 (2,000원/분)
     ),
 )
 
 # ?띿궗吏 ?곸젏 ?곹뭹 (F4?먯꽌 ??ぉ???쒖감 異붽?)
 RANCH_SHOP_PAGES = [
     (
-        ("CHICKEN", 30000, "chicken +1 (max 10)", None, "ranch_animal", "chicken"),
-        ("COW", 60000, "cow +1 (max 10)", None, "ranch_animal", "cow"),
-        ("PIG", 120000, "pig +1 (max 10)", None, "ranch_animal", "pig"),
+        ("CHICKEN", 3000, "chicken +1 (max 10)", None, "ranch_animal", "chicken"),
+        ("COW", 6000, "cow +1 (max 10)", None, "ranch_animal", "cow"),
+        ("PIG", 12000, "pig +1 (max 10)", None, "ranch_animal", "pig"),
     ),
     (
         ("HUNTING KNIFE", 150, "hunt: meat x min(knife, animal)", None, "knife", None),
@@ -86,19 +86,19 @@ RANCH_SHOP_PAGES = [
 # 자원가 = 기본값(목장_PRD 7장), 동물가 = 구매가의 절반(3.7 확정)
 RANCH_SELL_PAGES = (
     (
-        ("egg", 1000, "resource"),  # 1티어 (500원/분)
-        ("milk", 2000, "resource"),  # 2티어 (1,000원/분)
-        ("mushroom", 4000, "resource"),  # 3티어 (2,000원/분)
+        ("egg", 100, "resource"),  # 1티어 (500원/분)
+        ("milk", 200, "resource"),  # 2티어 (1,000원/분)
+        ("mushroom", 400, "resource"),  # 3티어 (2,000원/분)
     ),
     (
-        ("chicken", 1000, "resource"),  # 고기 닭 1티어
-        ("beef", 2000, "resource"),  # 고기 소 2티어
-        ("pork", 4000, "resource"),  # 고기 돼지 3티어
+        ("chicken", 100, "resource"),  # 고기 닭 1티어
+        ("beef", 200, "resource"),  # 고기 소 2티어
+        ("pork", 400, "resource"),  # 고기 돼지 3티어
     ),
     (
-        ("chicken", 15000, "animal"),  # 동물 판매 = 구매가 절반 (닭 1티어)
-        ("cow", 30000, "animal"),  # 소 2티어
-        ("pig", 60000, "animal"),  # 돼지 3티어
+        ("chicken", 1500, "animal"),  # 동물 판매 = 구매가 절반 (닭 1티어)
+        ("cow", 3000, "animal"),  # 소 2티어
+        ("pig", 6000, "animal"),  # 돼지 3티어
     ),
 )
 
