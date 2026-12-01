@@ -38,6 +38,7 @@ class SaveMenu:
         self.message = None
         self.message_time = -10.0
         self.on_load = None  # 로드 성공 콜백 (main.reload_current_scene)
+        self.show_modes = True  # 모드 버튼 행 표시 (타이틀 로드에서는 숨김)
 
     def _ensure_assets(self):
         """캔버스 오픈 이후에 에셋 로드 (임포트 시점에는 renderer가 없음)."""
@@ -49,18 +50,23 @@ class SaveMenu:
 
     # --- lifecycle ---
 
-    def open_menu(self, player):
+    def open_menu(self, player=None, mode=None, show_modes=True):
         self.open = True
         self.typing = False
         self.pending = None
         self.message = None
-        player.set_movement_locked(True)
+        self.show_modes = show_modes
+        if mode is not None:
+            self.mode = mode
+        if player is not None:
+            player.set_movement_locked(True)
 
-    def close(self, player):
+    def close(self, player=None):
         self.open = False
         self.typing = False
         self.pending = None
-        player.set_movement_locked(False)
+        if player is not None:
+            player.set_movement_locked(False)
 
     def _notify(self, message):
         self.message = message
@@ -95,7 +101,7 @@ class SaveMenu:
         if event.type == SDL_MOUSEBUTTONDOWN and getattr(event, "button", 1) == 1:
             x = event.x
             y = camera.SCREEN_HEIGHT - event.y
-            if 410 <= y <= 448:
+            if self.show_modes and 410 <= y <= 448:
                 for mode, _label, x0, x1 in self.MODE_BUTTONS:
                     if x0 <= x < x1:
                         if mode == "close":
@@ -164,9 +170,10 @@ class SaveMenu:
         self.panel.draw_to_origin(40, 100)
         self.title_font.draw(270, 455, "SAVE / LOAD", (255, 239, 177))
 
-        for mode, label, x0, _x1 in self.MODE_BUTTONS:
-            color = (255, 224, 120) if mode == self.mode else (180, 190, 205)
-            self.item_font.draw(x0 + 8, 422, label, color)
+        if self.show_modes:
+            for mode, label, x0, _x1 in self.MODE_BUTTONS:
+                color = (255, 224, 120) if mode == self.mode else (180, 190, 205)
+                self.item_font.draw(x0 + 8, 422, label, color)
 
         saves = dict(game_state.list_saves())
         for index in range(5):
