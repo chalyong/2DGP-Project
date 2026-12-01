@@ -45,8 +45,6 @@
 
 ```text
 2DGP-Project/                    ← GitHub 저장소 루트 (공개)
-├─ git-audit-report.html         ← ✅ 통계 보고서 (audit.py 생성물, 커밋 완료)
-├─ audit.py                      ← 통계 생성 스크립트
 ├─ requirements.txt              ← pico2d==1.5.1, transitions==0.9.3
 └─ Project/
    ├─ main.py                    ← 실행 진입점
@@ -119,15 +117,15 @@ python audit.py
 | **첫 커밋 (시작일)** | **2026-11-02** |
 | **마지막 커밋** | **2026-12-01** |
 | **개발 기간** | **30일** |
-| **총 커밋** | **280회** (발표 시점 고정값) |
+| **총 커밋** | **301회** (발표 시점 고정값) |
 | **활동일** | 14일 (활동률 46.7%) |
-| **일평균 커밋** | 9.33회 / 활동일 평균 20.0회 |
+| **일평균 커밋** | 10.03회 / 활동일 평균 21.5회 |
 | **최다 활동일** | **2026-11-22 (78회)** |
-| **기여자** | chalyong (280회, 100%) |
+| **기여자** | chalyong (301회, 100%) |
 | **의심 타임스탬프** | 0건 (24시간 이상 공백 없음) |
 | **저장소** | `https://github.com/chalyong/2DGP-Project.git` (branch: `main`) |
 
-> **주의**: 개발이 계속 진행되므로 총 커밋 수는 증가한다. 발표자료의 수치는 **발표 시점 값으로 고정**하며 (`make_presentation.py` 의 `FROZEN_TOTAL = 280`, `FROZEN_ACTIVITY = 14`), 개발 기간·활동일·최고 활동일은 항상 실제 git 로그에서 계산한다.
+> **주의**: 개발이 계속 진행되므로 총 커밋 수는 증가한다. 발표자료의 수치는 **발표 시점 값으로 고정**하며 (`make_presentation.py` 의 `FROZEN_TOTAL = 301`, `FROZEN_ACTIVITY = 14`), 개발 기간·활동일·최고 활동일은 항상 실제 git 로그에서 계산한다.
 
 **슬라이드 구성안**: 상단 4개 카드(시작일 / 개발 기간 / 총 커밋 / 활동일), 좌측에 일별 커밋 막대그래프 스크린샷, 우측에 "활동 요약" 카드(최다 활동일, 일평균, 의심 타임스탬프 0건). 가이드 6쪽 예시와 동일 레이아웃.
 
@@ -141,7 +139,7 @@ python audit.py
 | | | 11-17 | 5 | 11-27 | 28 | | |
 | | | | | 11-28 | 24 | | |
 
-> 합계 280회 / 14일
+> 합계 301회 / 14일
 
 ### 3.4 게임 시연 (1개)
 
@@ -159,7 +157,7 @@ python audit.py
 | 구간 | 시간 | 화면 내용 | 자막/나레이션 |
 | --- | ---: | --- | --- |
 | **A. 오프닝 + 게임 소개** | 0:00–0:25 | 타이틀 화면 → 월드 맵 overview → 각 지역(광산/농사/목장/뷔페) 플래시 컷 | "HARVEST TABLE은 채굴·농사·목장으로 식자재를 만들고, 리듬게임으로 요리해 뷔페에서 파는 2D 경영 시뮬레이션입니다." |
-| **B. Git 개발 통계** | 0:25–0:45 | `git-audit-report.html` 화면 캡처 → 주요 숫자 확대 (시작일, 30일, 280커밋) → 일별 그래프 | "10월 2일부터 30일간 280번의 커밋으로, 하루 평균 9.3커밋의 开发이 이루어졌습니다." |
+| **B. Git 개발 통계** | 0:25–0:45 | `git-audit-report.html` 화면 캡처 → 주요 숫자 확대 (시작일, 30일, 301커밋) → 일별 그래프 | "11월 2일부터 30일간 301번의 커밋으로, 하루 평균 10.0커밋의 개발이 이루어졌습니다." |
 | **C. 핵심 플레이 시연** | 0:45–1:15 | 채굴(광산 진입 → 곡괭이 채굴) → 농사(파종/수확) → 목장(동물收养/획득) → 요리(리듬게임 D/F/J/K) → 뷔페 판매 → 상점에서 수익 확인 | "광산에서 곡괭이로 자원을 채굴하고, 농장에서 밀과 감자를 기르고, 목장에서 닭을 키웁니다. 재료가 모이면 리듬게임을 통과해 요리를 만들고, 뷔페 손님에게 판매해 수익을 올립니다." |
 | **D. 엔딩 + 마무리** | 1:15–1:30 | 엔딩 화면(판매량 100개 달성, 현금 1,000,000) → 엔딩 화면 스탯(플레이 시간/수입량/채굴량) → 저장소 링크 | "메뉴 5종을 각각 100개씩 팔고 현금 100만 달러를 모으면 엔딩입니다. 개발 전체 과정은 GitHub에 기록되어 있습니다." |
 
@@ -193,15 +191,15 @@ python audit.py
 가이드 5쪽 기준 절차 그대로 준수.
 
 1. **준비**: Python과 Git이 설치되어 있어야 함 (현재 환경: Python 3.13.14, Git 정상)
-2. **복사**: `audit.py`는 이미 저장소 루트(`2DGP-Project/`)에 존재
-3. **실행**: 저장소 루트에서 PowerShell 열고 `python audit.py`
+2. **복사**: `audit.py`는 이미 `Project/audit.py`에 존재
+3. **실행**: `Project` 폴더에서 PowerShell 열고 `python audit.py`
 4. **확인**: 브라우저에서 자동 열린 통계 보고서 확인 → `git-audit-report.html` 생성
 5. **제출**: 저장소에서 `git-audit-report.html` 커밋 확인
 
 ```powershell
-cd C:\Users\kok33\OneDrive\Desktop\2d_game_git\2DGP-Project
+cd C:\Users\kok33\OneDrive\Desktop\2d_game_git\2DGP-Project\Project
 python audit.py
-git status          # git-audit-report.html 변경 여부 확인
+# 생성된 git-audit-report.html 을 Project\Read_File\ 로 이동
 ```
 
 > **주의**: `audit.py`는 저장소 루트를 찾지 못하면 브라우저 안내가 표시된다. 이때 폴더 경로 확인 후 재실행.
@@ -253,14 +251,14 @@ git status          # git-audit-report.html 변경 여부 확인
 | --- | --- |
 | Python 파일 | 27개 (약 5,600줄) |
 | 가장 큰 모듈 | `shop.py` 947줄, `play_mode.py` 673줄, `guest.py` 535줄 |
-| 게임 코드 | `Project/` (16개 모듈), 통계 도구 `audit.py` 195줄 |
+| 게임 코드 | `Project/` (27개 모듈), 통계 도구 `audit.py` 195줄 |
 | 에셋 | PNG 스프라이트 200+개, 오디오 26개 |
 | 의존성 | `pico2d==1.5.1`, `transitions==0.9.3` |
 
 ### 7.3 Git 개발 통계 (2026-12-01 기준)
 
 - 첫 커밋 **2026-11-02** → 마지막 **2026-12-01**, **30일** 개발
-- 총 **280커밋**, 작성자 `chalyong` 1인
+- 총 **301커밋**, 작성자 `chalyong` 1인
 - 활동 14일 / 30일 (활동률 46.7%), 일평균 9.33커밋
 - 최다 활동일 **2026-11-22 (78커밋)** — 뷔페·목장 시스템 집중 개발
 - 최근 산출물: 뷔페 시설 재설계, 비료·먹이 효과 재설계, 가격 에스컬레이션, 목장 상점 페이지 재조정, 채굴 스프라이트 크기 수정, 엔딩 무한모드
@@ -275,7 +273,7 @@ git status          # git-audit-report.html 변경 여부 확인
 | 통계 수치가 화면에서 안 읽힘 | 감점 | 1080p upscale + 큰 숫자 카드 + 자막 병기 |
 | e-class 제출 지각 | 감점 | 제출 당일 오전 11시 59분, **오전 10시까지는 업로드 완료** 목표 |
 | YouTube 비공개/링크 오류 | 치명적 | 업로드 후 **미공개 → 링크 재생 확인 → 공개** 순서로 진행 |
-| `audit.py` 실행 오류 | 통계 공백 | 저장소 루트에서 실행, 오류 시 폴더 경로 확인 |
+| `audit.py` 실행 오류 | 통계 공백 | `Project` 폴더에서 실행, 오류 시 폴더 경로 확인 |
 | 저장소 파일 인코딩 깨짐 | 보고서 가독성 | `git-audit-report.html`은 UTF-8 생성물로 정상 |
 
 ---
@@ -284,10 +282,6 @@ git status          # git-audit-report.html 변경 여부 확인
 
 ```text
 C:\Users\kok33\OneDrive\Desktop\2d_game_git\2DGP-Project\
-├─ git-audit-report.html              ← ✅ 생성 완료 (280커밋 통계)
-├─ audit.py                           ← ✅ 통계 생성 스크립트
-├─ make_presentation_chart.py         ← ✅ 일별 커밋 그래프 생성 (matplotlib)
-├─ make_presentation.py               ← ✅ 3차 발표 PPTX 생성 (python-pptx)
 └─ Project/
    ├─ main.py                         ← ✅ 게임 실행 진입점
    └─ Read_File/
@@ -295,6 +289,8 @@ C:\Users\kok33\OneDrive\Desktop\2d_game_git\2DGP-Project\
       ├─ 2026_2DGP_3차발표가이드.pdf  ← ✅ 가이드 원본
       ├─ 3차 발표.pptx                ← ✅ 4장 (제목/소개/Git통계/시연안내)
       ├─ git_daily_commits.png        ← ✅ PPT 3p에 삽입된 일별 커밋 그래프
+      ├─ git-audit-report.html        ← ✅ audit.py 생성 통계 보고서 (301커밋)
+      └─ audit.py                     ← ✅ 통계 생성 스크립트
       └─ 2DGP-3차 발표 영상.mp4       ← ⬜ 90초 영상 촬영 + YouTube 업로드 필요
 ```
 
