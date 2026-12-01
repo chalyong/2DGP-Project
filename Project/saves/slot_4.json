@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "구매없음",
+  "saved_at": 1796124493.3306887,
+  "money": 1000000,
+  "collected_items": {
+    "stone": 100,
+    "coal": 100,
+    "iron": 100,
+    "gold": 100,
+    "wheat": 100,
+    "potato": 100,
+    "strawberry": 100,
+    "egg": 100,
+    "milk": 100,
+    "mushroom": 100,
+    "chicken": 100,
+    "beef": 100,
+    "pork": 100
+  },
+  "cooked_items": {
+    "FRENCH FRIES": 100,
+    "EGG BREAD": 100,
+    "BERRY DESSERT": 100,
+    "MUSHROOM SOUP": 100,
+    "STEAK": 100
+  },
+  "tools": [],
+  "farm_tools": [],
+  "open_tunnels": {
+    "stone": true,
+    "coal": false,
+    "iron": false,
+    "gold": false
+  },
+  "miners": {
+    "stone": 0,
+    "coal": 0,
+    "iron": 0,
+    "gold": 0
+  },
+  "passes": [],
+  "animal_counts": {
+    "chicken": 1,
+    "cow": 0,
+    "pig": 0
+  },
+  "hunting_knives": 0,
+  "animal_feeds": 0,
+  "breeders": {
+    "chicken": false,
+    "cow": false,
+    "pig": false
+  },
+  "buffet_facilities": {
+    "chair": 2,
+    "table": 1,
+    "decor": 0,
+    "dispenser": 0,
+    "flower_small": 0,
+    "flower_large": 0
+  },
+  "buffet_staff": {
+    "greeter": 0,
+    "cashier": 0,
+    "greeter_level": 0,
+    "cashier_level": 0
+  },
+  "npc_farmer_counts": {},
+  "npc_manager_counts": {},
+  "farm_unlocked": {
+    "wheat": true,
+    "potato": false,
+    "strawberry": false
+  },
+  "play_elapsed": 0.0,
+  "animal_cooldowns": {},
+  "crop_slots": [],
+  "miner_cycle_count": 0,
+  "dish_sales": {
+    "FRENCH FRIES": 0,
+    "EGG BREAD": 0,
+    "BERRY DESSERT": 0,
+    "MUSHROOM SOUP": 0,
+    "STEAK": 0
+  },
+  "stats": {
+    "ore_mined": 0,
+    "crops_harvested": 0,
+    "ranch_items": 0,
+    "income": 900000
+  }
+}
