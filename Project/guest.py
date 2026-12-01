@@ -38,7 +38,7 @@ EXIT_DOOR = (440, 40)
 BUFFET_DOOR = (1120, 150)  # 기본 맵 뷔페 위치(도로 위) — 퇴장 소환 지점
 EXT_Y_RANGE = (125, 175)  # 기본 맵 도로 위 (하단 손님 발이 길 위에 오도록)
 ANIM_FRAME_SECONDS = 0.15
-STAFF_POSITIONS = {"greeter": (150, 545), "cashier": (150, 490)}  # 계산대 좌측
+STAFF_POSITIONS = {"greeter": ENTRY_SPOT, "cashier": PAY_SPOT}  # SPACE 힌트 위치
 # 상점 아이콘(item_image)과 동일한 시트를 쓰도록 통일해 판매물과 실물을 매칭한다
 STAFF_IMAGES = {
     "greeter": "assets/npc/buffet_shopkeeper.png",   # 입장 담당 (계산대 위쪽)
@@ -587,9 +587,10 @@ class GuestLayer:
             sx, sy = x - camera.x, y - camera.y
             props.draw_character_frame(image, frame, sx, sy)
             label, color = STAFF_LABELS[kind]
+            # SPACE 힌트(y+48)와 겹치지 않도록 라벨을 그 위에 표시
             GuestLayer.font.draw(
                 int(sx - len(label) * 4),
-                int(sy) + 44,
+                int(sy) + 72,
                 label,
                 color,
             )
