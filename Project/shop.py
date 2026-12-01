@@ -398,7 +398,7 @@ def effective_price(price, name, kind, target):
     owned = _escalation_owned(name, kind, target)
     if owned <= 0:
         return price
-    return int(price * (1.2 ** owned))
+    return int(price * (1.5 ** owned))
 
 
 class Shop:
