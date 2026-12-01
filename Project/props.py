@@ -397,6 +397,38 @@ class DiningFurniture:
             )
 
 
+# 기본 맵 뷔페 건물 근처 장식 (decor1개당 1개, 최대 10 — 장식 효과 재설계)
+class BuffetDecor:
+    """기본 맵에서 장식품 구매 수만큼 뷔페 건물 좌우에 설치해 표시한다."""
+
+    # 뷔페 건물(center x=1120, 하단 y=198) 좌우 배치 — 쌍으로 자라도록 배열
+    SPOTS = (
+        (1005, 210), (1235, 210),
+        (1005, 250), (1235, 250),
+        (985, 230), (1255, 230),
+        (1005, 290), (1235, 290),
+        (985, 270), (1255, 270),
+    )
+    image = None
+
+    def __init__(self):
+        if BuffetDecor.image is None:
+            BuffetDecor.image = load_image("assets/item/decor_plant.png")
+
+    def update(self):
+        pass
+
+    def draw(self):
+        count = min(
+            game_state.buffet_facilities.get("decor", 0),
+            game_state.DECOR_MAX,
+            len(self.SPOTS),
+        )
+        for index in range(count):
+            x, y = self.SPOTS[index]
+            BuffetDecor.image.draw(x - camera.x, y - camera.y)
+
+
 # 교배 전문가 (breeder_idle.png 균일 4프레임 64x64 — 보유 시에만 표시)
 class Breeder:
     image = None

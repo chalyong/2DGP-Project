@@ -40,6 +40,7 @@ from props import (
     Breeder,
     Building,
     BuffetChef,
+    BuffetDecor,
     BuffetExit,
     BuffetShopkeeper,
     DiningFurniture,
@@ -479,6 +480,7 @@ def reset_world():
         Building("assets/buildings/mine_exterior.png", 1440),
     ]
     game_world.add_objects(buildings, depth=1)
+    game_world.add_object(BuffetDecor(), depth=1)  # 장식품 — 뷔페 건물 근처
     game_world.add_object(guest.GuestLayer("ext"), depth=1)
     player = Player()
     game_world.add_object(player, depth=2)
