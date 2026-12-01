@@ -299,6 +299,7 @@ def update_miner_income():
 # --- 저장/불러오기 (PRD 9단계 최소 구현 — 단축키 F5/F9, 메뉴 UI는 이후 이관) ---
 import json
 import os
+import time
 
 SAVE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saves")
 SAVE_VERSION = 1
@@ -316,6 +317,7 @@ def save_game(slot=1, name=""):
     state = {
         "version": SAVE_VERSION,
         "name": name[:12],
+        "saved_at": time.time(),  # 실제 시각 — 슬롯 목록 표시용
         "money": money,
         "collected_items": dict(collected_items),
         "cooked_items": dict(cooked_items),
@@ -459,3 +461,26 @@ def delete_save(slot):
     except OSError:
         return False, "DELETE FAILED"
     return True, f"DELETED SLOT {slot}"
+
+
+def save_previews():
+    """슬롯 목록 + 표시용 부가 정보 (저장 시각·플레이 시간). {slot: dict}."""
+    result = {}
+    for slot in range(1, 6):
+        path = _slot_path(slot)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            result[slot] = {"name": "(CORRUPT)"}
+            continue
+        if not isinstance(data, dict):
+            continue
+        result[slot] = {
+            "name": data.get("name") or "( unnamed )",
+            "saved_at": data.get("saved_at"),
+            "play_elapsed": data.get("play_elapsed"),
+        }
+    return result

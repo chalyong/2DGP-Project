@@ -1,9 +1,21 @@
 # 집 앞 저장·불러오기 메뉴 (PRD 9단계 UI)
+import datetime
+
 from pico2d import get_time, load_font, load_image
 
 import camera
 import game_state
 import sfx
+
+
+def _format_play(seconds):
+    """플레이 시간 표시용 (초 → M:SS 또는 H:MM:SS)."""
+    seconds = max(0, int(seconds))
+    hours, rem = divmod(seconds, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
 
 
 class SaveMenu:
@@ -176,6 +188,7 @@ class SaveMenu:
                 self.item_font.draw(x0 + 8, 422, label, color)
 
         saves = dict(game_state.list_saves())
+        previews = game_state.save_previews()
         for index in range(5):
             slot = index + 1
             y = self.ROW_Y0 - index * self.ROW_SPACING
@@ -189,6 +202,24 @@ class SaveMenu:
                 label = name
             self.item_font.draw(115, y, f"SLOT {slot}", (180, 190, 205))
             self.item_font.draw(260, y, label, slot_color)
+            if name is not None:
+                # 저장 시각 · 플레이 시간 (우측)
+                info = previews.get(slot, {})
+                bits = []
+                saved_at = info.get("saved_at")
+                if saved_at:
+                    bits.append(
+                        datetime.datetime.fromtimestamp(saved_at).strftime(
+                            "%m-%d %H:%M"
+                        )
+                    )
+                elapsed = info.get("play_elapsed")
+                if elapsed is not None:
+                    bits.append(_format_play(elapsed))
+                if bits:
+                    self.detail_font.draw(
+                        470, y, "  ".join(bits), (150, 155, 165)
+                    )
             if self.mode == "load" and name is None:
                 self.detail_font.draw(560, y, "EMPTY", (120, 120, 130))
 
