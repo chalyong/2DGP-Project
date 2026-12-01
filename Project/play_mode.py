@@ -75,6 +75,7 @@ from pause_menu import PauseMenu
 quit = False  # True면 메인 루프 종료
 next_mode = None  # 전환할 모드 (title_mode)
 clear_open = False  # 엔딩 클리어 화면 표시 중
+endless = False  # 엔딩 후 무한 모드 (클리어 계속 선택 시 True, 재발동 없음)
 in_mine = False
 in_tunnel = False
 in_farm = False
@@ -136,10 +137,11 @@ save_menu.on_load = reload_current_scene
 
 def begin_new():
     """타이틀 START — 상태를 기본값으로 초기화하고 새 게임을 시작한다."""
-    global clear_open
+    global clear_open, endless
 
     importlib.reload(game_state)  # money·창고·통계 등 기본값으로
     clear_open = False
+    endless = False
     if pause_menu.open:
         pause_menu.resume(player)
     if save_menu.open:
@@ -151,17 +153,19 @@ def begin_new():
 
 def begin_loaded():
     """타이틀 LOAD — 저장을 불러와 현재 씬을 재구성한다."""
-    global clear_open
+    global clear_open, endless
 
     clear_open = False
+    endless = False
     if pause_menu.open:
         pause_menu.resume(player)
     reload_current_scene()
 
 
 # --- 엔딩 클리어 화면 ---
-CLEAR_TITLE_RECT = (245, 95, 395, 145)  # [ TITLE ] 클릭 영역 (x0, y0, x1, y1)
-CLEAR_QUIT_RECT = (425, 95, 555, 145)  # [ QUIT ] 클릭 영역
+CLEAR_CONTINUE_RECT = (140, 95, 315, 145)  # [ CONTINUE ] 클릭 영역
+CLEAR_TITLE_RECT = (345, 95, 495, 145)  # [ TITLE ] 클릭 영역
+CLEAR_QUIT_RECT = (525, 95, 660, 145)  # [ QUIT ] 클릭 영역
 _clear_image = None
 _clear_font = None
 _clear_font_small = None
@@ -184,6 +188,14 @@ def _open_clear():
     clear_open = True
     if save_menu.open:
         save_menu.close(player)
+
+
+def _continue_endless():
+    """엔딩 후 무한 모드 — 클리어 화면을 닫고 계속 플레이 (엔딩 재발동 없음)."""
+    global clear_open, endless
+
+    clear_open = False
+    endless = True
 
 
 def _draw_clear():
@@ -224,8 +236,9 @@ def _draw_clear():
     for label, value in lines:
         _clear_font_small.draw(565, y, f"{label:<11} {value}", (70, 70, 70))
         y -= 26
-    # 하단 버튼: TITLE(타이틀로) / QUIT(종료)
+    # 하단 버튼: CONTINUE(무한 모드) / TITLE(타이틀로) / QUIT(종료)
     for rect, label, color in (
+        (CLEAR_CONTINUE_RECT, "CONTINUE", (30, 120, 60)),
         (CLEAR_TITLE_RECT, "TITLE", (40, 90, 170)),
         (CLEAR_QUIT_RECT, "QUIT", (170, 50, 50)),
     ):
@@ -249,7 +262,10 @@ def handle_events():
             ):
                 x = event.x
                 y = camera.SCREEN_HEIGHT - event.y
-                if _in_rect(CLEAR_TITLE_RECT, x, y):
+                if _in_rect(CLEAR_CONTINUE_RECT, x, y):
+                    sfx.play("click")
+                    _continue_endless()
+                elif _in_rect(CLEAR_TITLE_RECT, x, y):
                     sfx.play("click")
                     _goto_title()
                 elif _in_rect(CLEAR_QUIT_RECT, x, y):
@@ -436,7 +452,7 @@ def update():
         return
     update_world()
     goal_toast.update()
-    if game_state.ending_reached():
+    if not endless and game_state.ending_reached():
         _open_clear()
 
 
