@@ -68,14 +68,14 @@ RANCH_SHOP_PAGES = [
             None,
         ),
         ("CHICKEN MANAGER", 500, "auto collect (max 1)", None, "manager", "chicken"),
-        ("COW MANAGER", 800, "auto collect (max 1)", None, "manager", "cow"),
     ),
     (
+        ("COW MANAGER", 800, "auto collect (max 1)", None, "manager", "cow"),
         ("PIG MANAGER", 1200, "auto collect (max 1)", None, "manager", "pig"),
         ("CHICKEN BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "chicken"),
-        ("COW BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "cow"),
     ),
     (
+        ("COW BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "cow"),
         ("PIG BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "pig"),
     ),
 ]
