@@ -18,6 +18,12 @@ from matplotlib import font_manager, rcParams
 REPO = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(REPO, "Project", "Read_File", "git_daily_commits.png")
 
+# ── 발표 시점 고정 통계 ────────────────────────────────────
+# 개발이 계속 진행되므로 그래프 제목의 총 커밋 수/활동일은 발표 시점 값으로 고정.
+# (막대그래프 자체는 실제 git 로그에서 생성)
+FROZEN_TOTAL = 280
+FROZEN_ACTIVITY = 14
+
 FONT_CANDIDATES = [
     r"C:\Windows\Fonts\malgun.ttf",
     r"C:\Windows\Fonts\malgunbd.ttf",
@@ -31,9 +37,9 @@ for path in FONT_CANDIDATES:
 
 
 def daily_counts():
-    """{날짜: 커밋수} 딕셔너리. 저장소 루트의 전체 커밋 기준."""
+    """{날짜: 커밋수} 딕셔너리. 현재 브랜치(HEAD)의 커밋만 집계."""
     raw = subprocess.run(
-        ["git", "-C", REPO, "log", "--date=format:%Y-%m-%d", "--pretty=format:%ad"],
+        ["git", "-C", REPO, "log", "HEAD", "--date=format:%Y-%m-%d", "--pretty=format:%ad"],
         text=True, encoding="utf-8", errors="replace", capture_output=True, check=True,
     ).stdout
     return Counter(line.strip() for line in raw.splitlines() if line.strip())
@@ -71,7 +77,8 @@ def main():
     ax.set_xticklabels(labels[::5], fontsize=8)
     ax.set_ylabel("커밋 수", fontsize=10)
     ax.set_xlabel("날짜 (2026)", fontsize=10)
-    ax.set_title(f"일별 커밋 추이  ·  총 {sum(full_values)}커밋 / {len(dates)}일 활동", fontsize=11, pad=8)
+    ax.set_title(f"일별 커밋 추이  ·  총 {FROZEN_TOTAL}커밋 / {FROZEN_ACTIVITY}일 활동",
+                 fontsize=11, pad=8)
     ax.set_ylim(0, max(full_values) * 1.22)
     ax.grid(axis="y", alpha=0.25, linewidth=0.6)
     ax.set_axisbelow(True)
@@ -83,7 +90,9 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     fig.savefig(OUT, dpi=200, facecolor="white")
     print(f"저장 완료: {OUT}")
-    print(f"총 {sum(full_values)}커밋 / 활동 {len(dates)}일 / 최고 {peak}커밋 ({full_dates[peak_idx]})")
+    print(f"발표 기준: 총 {FROZEN_TOTAL}커밋 / 활동 {FROZEN_ACTIVITY}일 "
+          f"(실제 현재: {sum(full_values)}커밋 / {len(dates)}일)")
+    print(f"최고 {peak}커밋 ({full_dates[peak_idx]})")
 
 
 if __name__ == "__main__":

@@ -112,20 +112,22 @@ python audit.py
 
 > 가이드: "audit.py 보고서의 **시작일, 개발 기간, 총 커밋, 일별 그래프**를 제시"
 
-`audit.py` 실행 결과 (`git-audit-report.html`, 2026-12-01 19:59 생성 기준):
+`audit.py` 실행 결과 (`git-audit-report.html`) 기준:
 
 | 지표 | 값 |
 | --- | --- |
 | **첫 커밋 (시작일)** | **2026-11-02** |
 | **마지막 커밋** | **2026-12-01** |
 | **개발 기간** | **30일** |
-| **총 커밋** | **280회** |
+| **총 커밋** | **280회** (발표 시점 고정값) |
 | **활동일** | 14일 (활동률 46.7%) |
 | **일평균 커밋** | 9.33회 / 활동일 평균 20.0회 |
 | **최다 활동일** | **2026-11-22 (78회)** |
 | **기여자** | chalyong (280회, 100%) |
 | **의심 타임스탬프** | 0건 (24시간 이상 공백 없음) |
 | **저장소** | `https://github.com/chalyong/2DGP-Project.git` (branch: `main`) |
+
+> **주의**: 개발이 계속 진행되므로 총 커밋 수는 증가한다. 발표자료의 수치는 **발표 시점 값으로 고정**하며 (`make_presentation.py` 의 `FROZEN_TOTAL = 280`, `FROZEN_ACTIVITY = 14`), 개발 기간·활동일·최고 활동일은 항상 실제 git 로그에서 계산한다.
 
 **슬라이드 구성안**: 상단 4개 카드(시작일 / 개발 기간 / 총 커밋 / 활동일), 좌측에 일별 커밋 막대그래프 스크린샷, 우측에 "활동 요약" 카드(최다 활동일, 일평균, 의심 타임스탬프 0건). 가이드 6쪽 예시와 동일 레이아웃.
 
@@ -284,11 +286,30 @@ git status          # git-audit-report.html 변경 여부 확인
 C:\Users\kok33\OneDrive\Desktop\2d_game_git\2DGP-Project\
 ├─ git-audit-report.html              ← ✅ 생성 완료 (280커밋 통계)
 ├─ audit.py                           ← ✅ 통계 생성 스크립트
+├─ make_presentation_chart.py         ← ✅ 일별 커밋 그래프 생성 (matplotlib)
+├─ make_presentation.py               ← ✅ 3차 발표 PPTX 생성 (python-pptx)
 └─ Project/
    ├─ main.py                         ← ✅ 게임 실행 진입점
    └─ Read_File/
       ├─ 발표3_PRD.md                 ← ✅ 본 문서
       ├─ 2026_2DGP_3차발표가이드.pdf  ← ✅ 가이드 원본
-      ├─ 발표3.pptx                   ← ⬜ PPT 3장 (목차/소개/통계/시연) 작성 필요
-      └─ 2DGP-3차 발표 영상.mp4      ← ⬜ 90초 영상 촬영 + YouTube 업로드 필요
+      ├─ 3차 발표.pptx                ← ✅ 4장 (제목/소개/Git통계/시연안내)
+      ├─ git_daily_commits.png        ← ✅ PPT 3p에 삽입된 일별 커밋 그래프
+      └─ 2DGP-3차 발표 영상.mp4       ← ⬜ 90초 영상 촬영 + YouTube 업로드 필요
 ```
+
+### 9.1 PPT 재생성 방법
+
+```powershell
+cd C:\Users\kok33\OneDrive\Desktop\2d_game_git\2DGP-Project
+pip install matplotlib python-pptx
+
+# 1) 그래프 재생성 (실제 git 로그 기반)
+python make_presentation_chart.py
+
+# 2) PPT 재생성 (2차 발표.pptx 템플릿 기반)
+python make_presentation.py
+```
+
+- `make_presentation.py` 는 텍스트 상자 겹침을 자동 검사해 레이아웃 실수를 잡는다.
+- 총 커밋 수·활동일은 `FROZEN_TOTAL` / `FROZEN_ACTIVITY` 상수로 고정되어 있어, 개발 중에도 발표 수치가 흔들리지 않는다. 값을 바꾸려면 상수만 수정하면 된다.
