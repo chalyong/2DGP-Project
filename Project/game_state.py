@@ -3,22 +3,22 @@ from pico2d import get_time
 import farm
 
 
-money = 1000000
+money = 0
 play_start_time = get_time()
 collected_items = {
-    "stone": 100,
-    "coal": 100,
-    "iron": 100,
-    "gold": 100,
-    "wheat": 100,
-    "potato": 100,
-    "strawberry": 100,
-    "egg": 100,
-    "milk": 100,
-    "mushroom": 100,
-    "chicken": 100,
-    "beef": 100,
-    "pork": 100,
+    "stone": 0,
+    "coal": 0,
+    "iron": 0,
+    "gold": 0,
+    "wheat": 0,
+    "potato": 0,
+    "strawberry": 0,
+    "egg": 0,
+    "milk": 0,
+    "mushroom": 0,
+    "chicken": 0,
+    "beef": 0,
+    "pork": 0,
 }
 
 # 요리 레시피 (PRD 6단계 — 뷔페 이전 인벤토리 제작 경로)
@@ -32,7 +32,7 @@ RECIPES = (
 )
 
 # 제작 완료 요리 재고 — collected_items와 같이 레시피 키를 0으로 미리 표시
-cooked_items = {name: 100 for name, _ in RECIPES}
+cooked_items = {name: 0 for name, _ in RECIPES}
 
 # 요리 판매가 (뷔페_PRD 3.3 표 — 손님 결제에 사용, 손님_PRD 4)
 DISH_PRICES = {
