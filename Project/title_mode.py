@@ -3,7 +3,6 @@
 from pico2d import (
     clear_canvas,
     get_events,
-    load_font,
     load_image,
     update_canvas,
 )
@@ -26,20 +25,35 @@ next_mode = None  # 전환할 모드 (play_mode)
 
 save_menu = SaveMenu()
 
-# 버튼 클릭 영역 (x0, y0, x1, y1 — bottom-origin, 이미지 아래쪽 어두운 영역)
-START_RECT = (180, 80, 320, 130)
-LOAD_RECT = (340, 80, 460, 130)
-QUIT_RECT = (480, 80, 610, 130)
+# 타이틀 이미지 안에 그려진 버튼 (이미지 좌표, top-origin) — START/LOAD/QUIT
+_IMAGE_BUTTONS = (
+    ("START", 628, 306, 744, 401),
+    ("LOAD", 628, 425, 744, 509),
+    ("QUIT", 628, 533, 744, 617),
+)
 
 _title_image = None
-_title_font = None
 
 
 def _ensure_assets():
-    global _title_image, _title_font
+    global _title_image
     if _title_image is None:
         _title_image = load_image("assets/ui/title.png")
-        _title_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 28)
+
+
+def _button_rects():
+    """이미지 버튼을 화면 좌표(bottom-origin)로 변환 — 전체화면 맞춤 기준."""
+    w, h = _title_image.w, _title_image.h
+    scale = max(camera.SCREEN_WIDTH / w, camera.SCREEN_HEIGHT / h)
+    rects = {}
+    for name, x0, y0, x1, y1 in _IMAGE_BUTTONS:
+        sx0 = (x0 - w / 2) * scale + camera.SCREEN_WIDTH / 2
+        sx1 = (x1 - w / 2) * scale + camera.SCREEN_WIDTH / 2
+        # 이미지 top-origin y → 화면 bottom-origin y
+        sy1 = camera.SCREEN_HEIGHT / 2 - (y0 - h / 2) * scale
+        sy0 = camera.SCREEN_HEIGHT / 2 - (y1 - h / 2) * scale
+        rects[name] = (sx0, sy0, sx1, sy1)
+    return rects
 
 
 def _in_rect(rect, x, y):
@@ -84,15 +98,16 @@ def handle_events():
         ):
             x = event.x
             y = camera.SCREEN_HEIGHT - event.y
-            if _in_rect(START_RECT, x, y):
-                sfx.play("click")
-                _start_game()
-            elif _in_rect(LOAD_RECT, x, y):
-                sfx.play("click")
-                save_menu.open_menu(None, mode="load", show_modes=False)
-            elif _in_rect(QUIT_RECT, x, y):
-                sfx.play("click")
-                quit = True
+            for name, rect in _button_rects().items():
+                if _in_rect(rect, x, y):
+                    sfx.play("click")
+                    if name == "START":
+                        _start_game()
+                    elif name == "LOAD":
+                        save_menu.open_menu(None, mode="load", show_modes=False)
+                    else:  # QUIT
+                        quit = True
+                    break
 
 
 def update():
@@ -107,23 +122,15 @@ def render():
     else:
         clear_canvas()
     _ensure_assets()
-    # 타이틀 이미지를 화면에 맞춰 비율 유지로맞춤
+    # 타이틀 이미지를 화면에 꽉 차게 (비율 유지, 넘치는 부분은 크롭)
     w, h = _title_image.w, _title_image.h
-    scale = min(camera.SCREEN_WIDTH / w, camera.SCREEN_HEIGHT / h)
+    scale = max(camera.SCREEN_WIDTH / w, camera.SCREEN_HEIGHT / h)
     _title_image.draw(
         camera.SCREEN_WIDTH // 2,
         camera.SCREEN_HEIGHT // 2,
         round(w * scale),
         round(h * scale),
     )
-    # 버튼 라벨
-    for rect, label in (
-        (START_RECT, "START"),
-        (LOAD_RECT, "LOAD"),
-        (QUIT_RECT, "QUIT"),
-    ):
-        cx = (rect[0] + rect[2]) // 2
-        cy = (rect[1] + rect[3]) // 2
-        _title_font.draw(cx - len(label) * 8, cy - 10, label, (255, 230, 120))
+    # 버튼은 이미지에 그려져 있으므로 그리지 않는다
     save_menu.draw()
     update_canvas()
