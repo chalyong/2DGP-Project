@@ -257,6 +257,7 @@ class Player:
             return
 
         if self.mining:
+            # 채굴 스프라이트도 이동/대기와 같은 크기·같은 위치로 그린다 (셀 108 → 84×96)
             self.mining_image.clip_composite_draw(
                 self.mining_frame * self.mining_frame_width,
                 0,
@@ -264,10 +265,10 @@ class Player:
                 self.mining_image.h,
                 0,
                 "h" if self.direction == "left" else "",
-                self.x - camera.x + round(4 * PLAYER_SCALE),
-                self.y - camera.y + PLAYER_DRAW_Y_OFFSET + round(8 * PLAYER_SCALE),
-                round(SPRITE_FRAME_SIZE * PLAYER_SCALE),
-                round(SPRITE_FRAME_SIZE * PLAYER_SCALE),
+                self.x - camera.x,
+                self.y - camera.y,
+                SPRITE_DRAW_WIDTH,
+                SPRITE_DRAW_HEIGHT,
             )
             return
 
