@@ -59,6 +59,14 @@ RANCH_SHOP_PAGES = [
     ),
     (
         ("HUNTING KNIFE", 150, "hunt: meat x min(knife, animal)", None, "knife", None),
+        (
+            "ANIMAL FEED",
+            250,
+            "ranch cooldown -15s (max 5)",
+            None,
+            "animal_feed",
+            None,
+        ),
         ("CHICKEN MANAGER", 500, "auto collect (max 1)", None, "manager", "chicken"),
         ("COW MANAGER", 800, "auto collect (max 1)", None, "manager", "cow"),
     ),
@@ -69,14 +77,6 @@ RANCH_SHOP_PAGES = [
     ),
     (
         ("PIG BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "pig"),
-        (
-            "ANIMAL FEED",
-            250,
-            "ranch cooldown -15s (max 5)",
-            None,
-            "animal_feed",
-            None,
-        ),
     ),
 ]
 
@@ -394,11 +394,41 @@ def _escalation_owned(name, kind, target):
 
 
 def effective_price(price, name, kind, target):
-    """에스컬레이션 적용 가격 — 소유 1개마다 +20% (100 → 120 → 144 ...)."""
+    """에스컬레이션 적용 가격 — 소유 1개마다 +50% (100 → 150 → 225 ...)."""
     owned = _escalation_owned(name, kind, target)
     if owned <= 0:
         return price
     return int(price * (1.5 ** owned))
+
+
+def _row_limit(name, kind, target):
+    """상점 행의 (소유/한도) — 갯수 제한이 있는 품목만, 없으면 None."""
+    facilities = game_state.buffet_facilities
+    if name == "FERTILIZER":
+        return (
+            game_state.farm_tools.count("FERTILIZER"),
+            game_state.FERTILIZER_MAX,
+        )
+    if name == "ANIMAL FEED":
+        return game_state.animal_feeds, game_state.ANIMAL_FEED_MAX
+    if kind == "buffet_facility":
+        if target == "chair":
+            return facilities.get("chair", 0), DiningFurniture.MAX_CHAIRS
+        if target == "table":
+            return facilities.get("table", 0), DiningFurniture.MAX_TABLES
+        if target == "decor":
+            return facilities.get("decor", 0), game_state.DECOR_MAX
+        if target == "dispenser":
+            return facilities.get("dispenser", 0), 4
+        if target == "flower_large":
+            return facilities.get("flower_large", 0), 10
+        if target == "flower_small":
+            # 식탁 수만큼만 구매 가능 — 한도가 식탁 수와 함께 움직임
+            tables = min(
+                facilities.get("table", 0), DiningFurniture.MAX_TABLES
+            )
+            return facilities.get("flower_small", 0), tables
+    return None
 
 
 class Shop:
@@ -653,8 +683,8 @@ class Shop:
                 self.message = "MAX POTS (10)"
                 self.message_time = get_time()
                 return
-            if target == "decor" and facilities.get("decor", 0) >= 10:
-                self.message = "MAX DECOR (10)"
+            if target == "decor" and facilities.get("decor", 0) >= game_state.DECOR_MAX:
+                self.message = f"MAX DECOR ({game_state.DECOR_MAX})"
                 self.message_time = get_time()
                 return
         if game_state.money < price:
@@ -767,6 +797,14 @@ class Shop:
                 image = self.ore_images[ore]
                 image.draw(450, y + 6, 32, 32)
                 self.item_font.draw(480, y, f"x{count}", (255, 224, 120))
+            limit = _row_limit(name, kind, target)
+            if limit is not None:
+                # 갯수 제한 품목: 소유/한도 표시 (미달=노랑, 마감=주황)
+                owned, cap = limit
+                count_color = (
+                    (255, 224, 120) if owned < cap else (255, 150, 120)
+                )
+                self.item_font.draw(530, y, f"{owned}/{cap}", count_color)
             if kind == "miner":
                 owned = game_state.miners[target]
                 count_color = (

@@ -189,6 +189,7 @@ BUFFET_FACILITIES_START = {
     "flower_small": 0,
     "flower_large": 0,
 }
+DECOR_MAX = 10  # 뷔페 장식 한도
 buffet_facilities = dict(BUFFET_FACILITIES_START)
 
 # 직원 자동화 (PRD 8단계 — 손님_PRD 3.10): 입장·결제 각 1명, 주기 업그레이드 5회
