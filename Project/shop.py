@@ -69,6 +69,14 @@ RANCH_SHOP_PAGES = [
     ),
     (
         ("PIG BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "pig"),
+        (
+            "ANIMAL FEED",
+            250,
+            "ranch cooldown -15s (max 5)",
+            None,
+            "animal_feed",
+            None,
+        ),
     ),
 ]
 
@@ -106,7 +114,7 @@ FARM_SHOP_PAGES = [
         ),
     ),
     (
-        ("FERTILIZER", 300, "growth time -50%", None, "farm_tool", None),
+        ("FERTILIZER", 300, "growth time -15s (max 5)", None, "farm_tool", None),
         ("POTATO UNLOCK", 400, "potato zone open", None, "farm_unlock", "potato"),
         (
             "STRAWBERRY UNLOCK",
@@ -286,6 +294,8 @@ def item_image(name, prefer_item=False):
         return "assets/item/hoe.png", None
     if upper == "FERTILIZER":
         return "assets/item/fertilizer.png", None
+    if upper == "ANIMAL FEED":
+        return "assets/item/wheat.png", None
     if upper == "HUNTING KNIFE":
         return "assets/item/hunting_knife.png", None
     if upper.endswith("MANAGER"):
@@ -503,7 +513,16 @@ class Shop:
             self.message_time = get_time()
             return
         if kind == "farm_tool":
-            if name in game_state.farm_tools:
+            if name == "FERTILIZER":
+                # 비료는 개별 효과 — 최대5개까지 중복 구매
+                if (
+                    game_state.farm_tools.count("FERTILIZER")
+                    >= game_state.FERTILIZER_MAX
+                ):
+                    self.message = "MAX FERTILIZER (5)"
+                    self.message_time = get_time()
+                    return
+            elif name in game_state.farm_tools:
                 self.message = "ALREADY OWNED"
                 self.message_time = get_time()
                 return
@@ -567,6 +586,11 @@ class Shop:
                 >= game_state.STAFF_MAX_LEVEL
             ):
                 self.message = "MAX LEVEL"
+                self.message_time = get_time()
+                return
+        if kind == "animal_feed":
+            if game_state.animal_feeds >= game_state.ANIMAL_FEED_MAX:
+                self.message = "MAX FEED (5)"
                 self.message_time = get_time()
                 return
         if kind == "buffet_facility":
@@ -643,6 +667,8 @@ class Shop:
             game_state.breeders[target] = True
         elif kind == "buffet_facility":
             game_state.buffet_facilities[target] += 1
+        elif kind == "animal_feed":
+            game_state.animal_feeds += 1
         elif kind == "buffet_staff":
             game_state.buffet_staff[target] = 1
         elif kind == "buffet_staff_upgrade":

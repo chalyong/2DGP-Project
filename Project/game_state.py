@@ -235,6 +235,16 @@ def mining_yield(ore_name):
 # 농사지 도구: 곡괭이 등급(작물별 수확량)과 비료(성장 시간 단축)
 farm_tools = []
 HOE_LEVELS = ("STONE HOE", "IRON HOE", "GOLD HOE")
+
+# 비료 — 개당 총 성장 시간 -15초, 최대 5개 (→ 최대 -75초)
+FERTILIZER_MAX = 5
+FERTILIZER_REDUCE_SECONDS = 15
+GROWTH_STEPS = 3  # seed → sprout → growing → ready (각 STAGE_SECONDS, 총 60초)
+
+# 동물 먹이 — 개당 재획득 쿨다운 -15초, 최대 5개 (→ 최대 -75초)
+ANIMAL_FEED_MAX = 5
+ANIMAL_FEED_REDUCE_SECONDS = 15
+animal_feeds = 0
 # 곡괭이처럼 작물별 차등 (밀 → 감자 → 딸기 순으로 감소)
 HOE_YIELDS = {
     "STONE HOE": {"wheat": 2},
@@ -252,10 +262,10 @@ def harvest_yield(crop):
 
 
 def crop_stage_seconds(base_seconds):
-    """비료 보유 시 성장 단계 시간을 절반으로 단축."""
-    if "FERTILIZER" in farm_tools:
-        return base_seconds * 0.5
-    return base_seconds
+    """비료1개당 총 성장 시간 -15초 (최대5개 → -75초), 단계당 최소 1초."""
+    count = min(farm_tools.count("FERTILIZER"), FERTILIZER_MAX)
+    total = base_seconds * GROWTH_STEPS - FERTILIZER_REDUCE_SECONDS * count
+    return max(1.0, total / GROWTH_STEPS)
 
 
 def apply_farm_work(crop, kind, index, now):
@@ -337,6 +347,7 @@ def save_game(slot=1, name=""):
         "passes": list(passes),
         "animal_counts": dict(animal_counts),
         "hunting_knives": hunting_knives,
+        "animal_feeds": animal_feeds,
         "breeders": dict(breeders),
         "buffet_facilities": dict(buffet_facilities),
         "buffet_staff": dict(buffet_staff),
@@ -383,7 +394,7 @@ def load_game(slot=1):
         return False, "SAVE DATA INVALID"
 
     global money, play_start_time, hunting_knives, miner_cycle_count
-    global _miner_cycle_last
+    global _miner_cycle_last, animal_feeds
     now = get_time()
     money = state["money"]
     collected_items.clear()
@@ -402,6 +413,7 @@ def load_game(slot=1):
     animal_counts.clear()
     animal_counts.update(state["animal_counts"])
     hunting_knives = state.get("hunting_knives", 0)
+    animal_feeds = state.get("animal_feeds", 0)
     breeders.clear()
     breeders.update(state.get("breeders", breeders))
     buffet_facilities.clear()

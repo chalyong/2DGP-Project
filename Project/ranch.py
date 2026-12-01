@@ -46,12 +46,20 @@ MEAT = {
 }
 
 
+def cooldown_seconds():
+    """현재 재획득 쿨다운 — 동물 먹이1개당 -15초 (최대5개 → -75초)."""
+    count = min(game_state.animal_feeds, game_state.ANIMAL_FEED_MAX)
+    return (
+        COOLDOWN_SECONDS - game_state.ANIMAL_FEED_REDUCE_SECONDS * count
+    )
+
+
 def cooldown_remaining(animal):
     """남은 재획득 시간(초). 준비됐으면 0 이하."""
     last = game_state.animal_cooldowns.get(animal)
     if last is None:
         return 0.0
-    return COOLDOWN_SECONDS - (get_time() - last)
+    return cooldown_seconds() - (get_time() - last)
 
 
 def zone_rect(animal):
