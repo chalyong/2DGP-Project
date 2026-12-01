@@ -21,7 +21,7 @@ MINING_FRAME_COUNT = 9
 FARM_WORK_FRAME_COUNT = 9
 # 기본 맵 도로 밴드 (world_background 모래길 실측, bottom-origin 월드 y 87~198)
 # 발이 길 위에 오도록 중심만 이 범위로 제한한다 (탑뷰 씬은 제외)
-WORLD_PATH_Y = 142
+WORLD_PATH_Y = 170
 WORLD_PATH_Y_MIN = 135
 WORLD_PATH_Y_MAX = 190
 PLAYER_SCALE = 1.5
@@ -125,6 +125,7 @@ class Player:
         if self.mining:
             return
         self.mining = True
+        sfx.play("pick")  # 스프라이트 표시 동안만 재생 (update에서 종료 시 stop)
         self.mining_frame = 0
         self.mining_frame_timer = 0.0
         self.pressed_keys.clear()
@@ -182,6 +183,7 @@ class Player:
                 if self.mining_frame >= MINING_FRAME_COUNT:
                     self.mining = False
                     self.mining_frame = 0
+                    sfx.stop("pick")  # 애니메이션 종료와 함께 소리 중지
             return
 
         if self.farm_work:

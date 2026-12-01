@@ -3,7 +3,6 @@ from sdl2 import SDL_KEYDOWN, SDLK_SPACE
 
 import camera
 import game_state
-import sfx
 
 
 class TunnelOre:
@@ -31,8 +30,7 @@ class TunnelOre:
         ):
             amount = game_state.mining_yield(self.item_name)
             game_state.collected_items[self.item_name] += amount
-            self.player.start_mining()
-            sfx.play("pick")
+            self.player.start_mining()  # 곡괭이 소리는 start_mining이 스프라이트와 함께 관리
             self.notification = f"{self.item_name.upper()} * {amount}"
             self.notification_started = get_time()
             self.notification_x = self.player.x - 45
