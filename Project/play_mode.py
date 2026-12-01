@@ -465,6 +465,7 @@ def reset_world():
     in_farm = False
     in_ranch = False
     auto_npc.in_ranch = False
+    auto_npc.in_farm = False
     in_buffet = False
     game_world.clear()
     camera.restore_world()
@@ -565,6 +566,7 @@ def enter_farm():
 
     sfx.play("door")
     in_farm = True
+    auto_npc.in_farm = True
     game_world.clear()
     camera.reset()
     camera.set_world(farm.SIZE, farm.SIZE)

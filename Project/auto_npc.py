@@ -14,6 +14,8 @@ from player import WALK_SPEED_PIXELS_PER_SECOND
 
 # 동물 소리는 목장 씬에 있을 때만 재생한다 (main의 enter_ranch/reset_world가 갱신)
 in_ranch = False
+# 농부 자동화 소리는 농사 씬에서만 재생한다 (play_mode의 enter_farm/reset_world가 갱신)
+in_farm = False
 
 
 def _play_animal_sound(animal):
@@ -263,7 +265,8 @@ def _start_motion(f, now, action):
     f["moving"] = False
     f["frame"] = 0
     f["frame_timer"] = 0.0
-    sfx.play("harvest")  # 수확/심기 동작 중에만 재생 (종료 시 stop)
+    if in_farm:
+        sfx.play("harvest")  # 농사 지역에서만 재생 (종료 시 stop)
 
 
 def _apply_action(f, now):
