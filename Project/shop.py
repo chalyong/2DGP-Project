@@ -789,6 +789,7 @@ class Shop:
                 auto_npc.remove_animal(key)
         total = price * count
         game_state.money += total
+        game_state.stats["income"] += total
         self.message = f"SOLD {key.upper()} x{count}  +$ {total:,}"
         self.message_time = get_time()
         sfx.play("coins")  # 판매 매출

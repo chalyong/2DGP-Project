@@ -189,6 +189,7 @@ class RanchZone:
         if not in_cooldown:
             # 쿨다운 종료 시점 상호작용: 자원 + 쿨다운 재시작
             game_state.collected_items[resource] += amount
+            game_state.stats["ranch_items"] += amount
             game_state.animal_cooldowns[self.animal] = now
             note_parts.append(f"{resource.upper()} * {amount}")
             sfx.play(self.animal)  # 동물 소리 (달걀/우유/버섯 획득)

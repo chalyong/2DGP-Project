@@ -43,6 +43,46 @@ DISH_PRICES = {
     "STEAK": 200,
 }
 
+# 엔딩 조건 (PRD 10단계): 요리 5종 각 100개 판매 + 보유 금액 기준
+ENDING_DISH_COUNT = 100
+ENDING_MONEY = 1000000
+
+# 요리별 누적 판매량 (엔딩 판정 + 결과 화면 통계)
+dish_sales = {name: 0 for name, _ in RECIPES}
+
+# 누적 통계 (엔딩 결과 화면 — PRD 10단계)
+stats = {
+    "ore_mined": 0,
+    "crops_harvested": 0,
+    "ranch_items": 0,
+    "income": 0,
+}
+
+
+def ending_reached():
+    """엔딩 조건: 요리 5종 각 100개 판매 + 보유 금액 기준."""
+    return money >= ENDING_MONEY and all(
+        dish_sales.get(name, 0) >= ENDING_DISH_COUNT for name, _ in RECIPES
+    )
+
+
+def staff_count():
+    """고용 직원 수 (광부·농부·관리인·교배자·뷔페 직원)."""
+    return (
+        sum(miners.values())
+        + sum(npc_farmer_counts.values())
+        + sum(npc_manager_counts.values())
+        + sum(1 for owned in breeders.values() if owned)
+        + buffet_staff["greeter"]
+        + buffet_staff["cashier"]
+    )
+
+
+def income_per_minute():
+    """분당 수익 (누적 매출 / 플레이 시간)."""
+    elapsed_minutes = max(1.0 / 60.0, (get_time() - play_start_time) / 60.0)
+    return stats["income"] / elapsed_minutes
+
 
 def simulate_consume(requests):
     """요청 목록 ((이름, 수량), ...)을 현재 재료로 소비하는 시뮬레이션.
@@ -222,7 +262,9 @@ def apply_farm_work(crop, kind, index, now):
             return False
         if farm.crop_stage(slot, now, stage_seconds) != farm.READY_STAGE:
             return False
-        collected_items[crop] += harvest_yield(crop)
+        yield_amount = harvest_yield(crop)
+        collected_items[crop] += yield_amount
+        stats["crops_harvested"] += yield_amount
         slot["harvested_at"] = now
         return True
     slot = crop_slots.get(key)
@@ -301,6 +343,8 @@ def save_game(slot=1, name=""):
             for key, slot_data in crop_slots.items()
         ],
         "miner_cycle_count": miner_cycle_count,
+        "dish_sales": dict(dish_sales),
+        "stats": dict(stats),
     }
     try:
         os.makedirs(SAVE_DIR, exist_ok=True)
@@ -328,6 +372,7 @@ def load_game(slot=1):
         return False, "SAVE DATA INVALID"
 
     global money, play_start_time, hunting_knives, miner_cycle_count
+    global _miner_cycle_last
     now = get_time()
     money = state["money"]
     collected_items.clear()
@@ -374,6 +419,16 @@ def load_game(slot=1):
             "harvested_at": None if harvested is None else now + harvested,
         }
     miner_cycle_count = state.get("miner_cycle_count", 0)
+    dish_sales.clear()
+    dish_sales.update(state.get("dish_sales", {}))
+    for name, _ in RECIPES:  # 구버전 저장에도 레시피 키를 유지한다
+        dish_sales.setdefault(name, 0)
+    stats.clear()
+    stats.update(state.get("stats", {}))
+    for key in ("ore_mined", "crops_harvested", "ranch_items", "income"):
+        stats.setdefault(key, 0)
+    # 타이틀 체류 후 로드 시 수동 소급 방지 — 경과 시간만큼은 지급하지 않는다
+    _miner_cycle_last = get_time()
     return True, f"LOADED SLOT {slot}"
 
 

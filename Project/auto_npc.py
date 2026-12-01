@@ -384,6 +384,7 @@ def _apply_manager_collect(m, now):
         return
     resource = ranch.RESOURCE[animal]
     game_state.collected_items[resource] += amount
+    game_state.stats["ranch_items"] += amount
     game_state.animal_cooldowns[animal] = now
     game_state.ranch_events.append((animal, resource, amount))
     _play_animal_sound(animal)  # 동물 소리 (달걀/우유/버섯 획득)

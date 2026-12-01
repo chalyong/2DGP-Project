@@ -30,6 +30,7 @@ class TunnelOre:
         ):
             amount = game_state.mining_yield(self.item_name)
             game_state.collected_items[self.item_name] += amount
+            game_state.stats["ore_mined"] += amount
             self.player.start_mining()  # 곡괭이 소리는 start_mining이 스프라이트와 함께 관리
             self.notification = f"{self.item_name.upper()} * {amount}"
             self.notification_started = get_time()

@@ -299,7 +299,11 @@ def _try_pay():
     if not ready:
         return False
     target = min(ready, key=lambda g: g.get("pay_seq", 0))
-    game_state.money += _pay_total(target["bills"])
+    pay = _pay_total(target["bills"])
+    game_state.money += pay
+    game_state.stats["income"] += pay
+    for dish in target["bills"]:
+        game_state.dish_sales[dish] = game_state.dish_sales.get(dish, 0) + 1
     sfx.play("coins")  # 결제 매출 (수동 Space·자동 직원 공용)
     target["state"] = "EXITING"
     target["target"] = EXIT_DOOR
