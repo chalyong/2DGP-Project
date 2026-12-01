@@ -262,9 +262,10 @@ def handle_events():
             else:
                 pause_menu.open_menu(player)
         elif pause_menu.open:
-            # 일시정지 중에는 메뉴 입력만 처리 (종료 버튼만 게임 종료)
+            # 일시정지 중에는 메뉴 입력만 처리 (종료 버튼 → 타이틀 화면으로)
             if pause_menu.handle_event(event, player) == "quit":
-                quit = True
+                pause_menu.resume(player)  # 잠금 해제·게임 시계 재개
+                _goto_title()
         elif save_menu.open:
             save_menu.handle_event(event, player)
         elif event.type == SDL_KEYDOWN and event.key == SDLK_F5:
