@@ -38,9 +38,15 @@ BUFFET_DOOR = (1120, 300)  # 기본 맵 뷔페 위치 — 퇴장 소환 지점
 EXT_Y_RANGE = (270, 330)
 ANIM_FRAME_SECONDS = 0.15
 STAFF_POSITIONS = {"greeter": (150, 545), "cashier": (150, 490)}  # 계산대 좌측
+# 상점 아이콘(item_image)과 동일한 시트를 쓰도록 통일해 판매물과 실물을 매칭한다
 STAFF_IMAGES = {
-    "greeter": "assets/npc/mine_merchant_idle.png",
-    "cashier": "assets/npc/ranch_shopkeeper.png",
+    "greeter": "assets/npc/buffet_shopkeeper.png",   # 입장 담당 (계산대 위쪽)
+    "cashier": "assets/npc/mine_merchant_idle.png",  # 결제 담당 (계산대 아래쪽)
+}
+# 머리 위 역할 라벨: 입장(ADMIT)은 빨강, 결제(PAY)는 파랑
+STAFF_LABELS = {
+    "greeter": ("ADMIT", (240, 96, 76)),
+    "cashier": ("PAY", (96, 132, 222)),
 }
 STAFF_FRAME_SECONDS = 0.25
 # 손님/직원 렌더는 props.draw_character_frame이 원본 시트를 화면 크기로 축소해 그린다
@@ -542,7 +548,15 @@ class GuestLayer:
                 image = load_image(STAFF_IMAGES[kind])
                 GuestLayer.staff_images[kind] = image
             frame = int(get_time() / STAFF_FRAME_SECONDS) % 4
-            props.draw_character_frame(image, frame, x - camera.x, y - camera.y)
+            sx, sy = x - camera.x, y - camera.y
+            props.draw_character_frame(image, frame, sx, sy)
+            label, color = STAFF_LABELS[kind]
+            GuestLayer.font.draw(
+                int(sx - len(label) * 4),
+                int(sy) + 44,
+                label,
+                color,
+            )
 
     def _draw_hints(self):
         """실행 가능한 상호작용 지점 힌트 (손님_PRD g6). 바닥과 겹치지 않는 노란색."""
