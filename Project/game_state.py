@@ -47,7 +47,7 @@ DISH_PRICES = {
 
 # 엔딩 조건 (PRD 10단계): 요리 5종 각 100개 판매 + 보유 금액 기준
 ENDING_DISH_COUNT = 100
-ENDING_MONEY = 150000
+ENDING_MONEY = 250000
 
 # 요리별 누적 판매량 (엔딩 판정 + 결과 화면 통계)
 dish_sales = {name: 0 for name, _ in RECIPES}
