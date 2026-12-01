@@ -6,6 +6,7 @@ from sdl2 import (
     SDLK_d,
     SDLK_DOWN,
     SDLK_LEFT,
+    SDLK_p,
     SDLK_RIGHT,
     SDLK_s,
     SDLK_UP,
@@ -13,6 +14,7 @@ from sdl2 import (
 )
 from transitions import Machine
 import camera
+import game_state
 import sfx
 
 SPRITE_FRAME_SIZE = 108
@@ -36,6 +38,7 @@ WALK_SPEED_METERS_PER_SECOND = WALK_SPEED_KMH / 3.6
 WALK_SPEED_PIXELS_PER_SECOND = (
     WALK_SPEED_METERS_PER_SECOND * camera.PIXELS_PER_METER
 )
+FAST_SPEED_MULTIPLIER = 10  # P 키 가속 모드 배수
 RUN_FRAME_DURATION_SECONDS = (
     SPRITE_TRAVEL_METERS
     / WALK_SPEED_METERS_PER_SECOND
@@ -55,7 +58,9 @@ class Player:
     def __init__(self):
         self.x = 64
         self.y = WORLD_PATH_Y
-        self.speed = WALK_SPEED_PIXELS_PER_SECOND
+        self.speed = WALK_SPEED_PIXELS_PER_SECOND * (
+            FAST_SPEED_MULTIPLIER if game_state.fast_mode else 1
+        )
         self.frame = 0
         self.frame_timer = 0.0
         self.last_update_time = get_time()
@@ -98,6 +103,9 @@ class Player:
         self.machine.add_transition("stop_running", "RUN", "IDLE")
 
     def handle_event(self, event):
+        if event.type == SDL_KEYDOWN and event.key == SDLK_p:
+            self.toggle_fast_mode()
+            return
         if self.movement_locked:
             self.pressed_keys.clear()
             self._update_state()
@@ -120,6 +128,13 @@ class Player:
 
     def _held(self, *keys):
         return any(key in self.pressed_keys for key in keys)
+
+    def toggle_fast_mode(self):
+        """P 키 — 이동 속도 10배 가속 모드 토글 (테스트·이동 편의)."""
+        game_state.fast_mode = not game_state.fast_mode
+        self.speed = WALK_SPEED_PIXELS_PER_SECOND * (
+            FAST_SPEED_MULTIPLIER if game_state.fast_mode else 1
+        )
 
     def start_mining(self):
         if self.mining:

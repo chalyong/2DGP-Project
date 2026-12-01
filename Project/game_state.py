@@ -5,6 +5,7 @@ import farm
 
 money = 0
 play_start_time = get_time()
+fast_mode = False  # P 키 이동 속도 10배 가속 모드
 collected_items = {
     "stone": 0,
     "coal": 0,
