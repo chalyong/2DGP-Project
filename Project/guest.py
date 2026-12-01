@@ -11,6 +11,7 @@ import camera
 import game_state
 import shop
 import sfx
+import props
 from props import DiningFurniture
 
 # --- 상수 (손님_PRD 4. 데이터 구조) ---
@@ -42,8 +43,7 @@ STAFF_IMAGES = {
     "cashier": "assets/npc/ranch_shopkeeper.png",
 }
 STAFF_FRAME_SECONDS = 0.25
-DRAW_WIDTH, DRAW_HEIGHT = 64, 64  # 농장·목장 상인 렌더 크기 기준
-FRAME_SIZE = 64  # guest.png 4프레임 64x64
+# 손님/직원 렌더는 props.draw_character_frame이 원본 시트를 화면 크기로 축소해 그린다
 
 ext_guests = []  # 기본 맵 외곽 손님
 guests = []  # 뷔페 내부 손님
@@ -490,17 +490,13 @@ class GuestLayer:
             sx = guest["x"] - camera.x
             sy = guest["y"] - camera.y
             image = self.image_for(guest.get("appearance", 1))
-            image.clip_composite_draw(
-                guest["frame"] * FRAME_SIZE,
-                0,
-                FRAME_SIZE,
-                FRAME_SIZE,
-                0,
-                flip,
+            # 원본 해상도 손님 시트는 렌더링 단계에서만 축소
+            props.draw_character_frame(
+                image,
+                guest["frame"],
                 sx,
                 sy,
-                DRAW_WIDTH,
-                DRAW_HEIGHT,
+                flip=flip,
             )
             if guest.get("state") == "PAY_READY":
                 # 결제 대기 표시 (손님_PRD g6)
@@ -546,18 +542,7 @@ class GuestLayer:
                 image = load_image(STAFF_IMAGES[kind])
                 GuestLayer.staff_images[kind] = image
             frame = int(get_time() / STAFF_FRAME_SECONDS) % 4
-            image.clip_composite_draw(
-                frame * FRAME_SIZE,
-                0,
-                FRAME_SIZE,
-                FRAME_SIZE,
-                0,
-                "",
-                x - camera.x,
-                y - camera.y,
-                DRAW_WIDTH,
-                DRAW_HEIGHT,
-            )
+            props.draw_character_frame(image, frame, x - camera.x, y - camera.y)
 
     def _draw_hints(self):
         """실행 가능한 상호작용 지점 힌트 (손님_PRD g6). 바닥과 겹치지 않는 노란색."""

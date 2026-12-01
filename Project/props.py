@@ -4,6 +4,47 @@ from pico2d import get_time, load_font, load_image
 import camera
 import game_state
 
+# --- 원본 해상도 NPC 시트 렌더 -------------------------------------------------
+# 재생성된 시트는 다운샘플링하지 않은 원본 픽셀이다. 파일은 그대로 두고
+# 렌더링 단계에서만 작게 그려 기존 화면 크기를 유지한다.
+NATIVE_STRIP_MIN_HEIGHT = 128  # 이보다 높으면 원본 해상도 단일행 4프레임 시트
+FIGURE_SCREEN_HEIGHT = 54  # 화면상 인물 높이 (기존 통일 규격 유지)
+LEGACY_CELL_SIZE = 64  # 구형 정사각 프레임 및 발 기준선 오프셋
+
+
+def draw_character_frame(image, index, x, y, flip=""):
+    """캐릭터 시트 프레임을 화면 크기에 맞춰 그린다.
+
+    원본 고해상도 단일행 4프레임 시트(h>NATIVE_STRIP_MIN_HEIGHT): 파일은 그대로 두고
+    렌더링할 때만 축소한다. 목표 높이 FIGURE_SCREEN_HEIGHT로 스케일하고,
+    하단선이 기존 64셀과 동일한 위치(중심에서 반칸 아래)에 오도록 배치한다.
+    구형 정사각 셀 시트: 기존처럼 셀 전체를 원크기로 그린다.
+    """
+    if image.h <= NATIVE_STRIP_MIN_HEIGHT:
+        cell = min(LEGACY_CELL_SIZE, image.h)
+        image.clip_composite_draw(
+            index * cell, 0, cell, cell, 0, flip, x, y, cell, cell
+        )
+        return
+    cell_w = image.w // 4  # 재생성 NPC 시트는 모두 가로 4프레임
+    scale = FIGURE_SCREEN_HEIGHT / image.h
+    draw_w = round(cell_w * scale)
+    draw_h = FIGURE_SCREEN_HEIGHT
+    # 기존 셀은 중심 기준 위아래 32px, 발바닥은 아래쪽 경계선(-32)에 있었다.
+    center_y = y - LEGACY_CELL_SIZE // 2 + draw_h // 2
+    image.clip_composite_draw(
+        index * cell_w,
+        0,
+        cell_w,
+        image.h,
+        0,
+        flip,
+        x,
+        center_y,
+        draw_w,
+        draw_h,
+    )
+
 
 class Building:
     def __init__(self, image_path, x, y=325):
@@ -94,17 +135,12 @@ class MineMerchant:
             self.frame_timer = 0
 
     def draw(self):
-        self.image.clip_composite_draw(
-            self.frame * 64,
-            0,
-            64,
-            64,
-            0,
-            "",
+        # 원본 해상도 시트는 렌더링 단계에서만 화면 크기로 축소
+        draw_character_frame(
+            self.image,
+            self.frame,
             self.x - camera.x,
             self.y - camera.y,
-            56,
-            64,
         )
 
 
@@ -173,18 +209,9 @@ class RanchMerchant:
             self.frame_timer -= MERCHANT_IDLE_FRAME_DURATION
 
     def draw(self):
-        left, bottom, width, height = MERCHANT_IDLE_FRAMES[self.frame]
-        self.image.clip_composite_draw(
-            left,
-            bottom,
-            width,
-            height,
-            0,
-            "",
-            self.x - camera.x,
-            self.y - camera.y,
-            width,
-            height,
+        # 원본 해상도 시트는 렌더링 단계에서만 화면 크기로 축소 (파일은 원본 유지)
+        draw_character_frame(
+            self.image, self.frame, self.x - camera.x, self.y - camera.y
         )
 
 
@@ -211,22 +238,13 @@ class BuffetShopkeeper:
             self.frame_timer -= MERCHANT_IDLE_FRAME_DURATION
 
     def draw(self):
-        left, bottom, width, height = MERCHANT_IDLE_FRAMES[self.frame]
-        self.image.clip_composite_draw(
-            left,
-            bottom,
-            width,
-            height,
-            0,
-            "",
-            self.x - camera.x,
-            self.y - camera.y,
-            width,
-            height,
+        # 원본 해상도 시트는 렌더링 단계에서만 화면 크기로 축소 (파일은 원본 유지)
+        draw_character_frame(
+            self.image, self.frame, self.x - camera.x, self.y - camera.y
         )
 
 
-# buffet_chef.png: 균일 4프레임 64x64 아이들 시트 (상인과 동일 레이아웃)
+# buffet_chef.png: 균일 4프레임 아이들 시트 (상인과 동일 레이아웃)
 class BuffetChef:
     image = None
 
@@ -250,19 +268,11 @@ class BuffetChef:
             self.frame_timer -= MERCHANT_IDLE_FRAME_DURATION
 
     def draw(self):
-        left, bottom, width, height = MERCHANT_IDLE_FRAMES[self.frame]
-        self.image.clip_composite_draw(
-            left,
-            bottom,
-            width,
-            height,
-            0,
-            "",
-            self.x - camera.x,
-            self.y - camera.y,
-            width,
-            height,
+        # 원본 해상도 시트는 렌더링 단계에서만 화면 크기로 축소 (파일은 원본 유지)
+        draw_character_frame(
+            self.image, self.frame, self.x - camera.x, self.y - camera.y
         )
+
 
 
 class KitchenDishes:
