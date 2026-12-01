@@ -24,12 +24,12 @@ MAX_MINERS_PER_ZONE = 10
 MAX_ANIMALS_PER_ZONE = game_state.ANIMAL_LIMIT_PER_ZONE  # 목장 구역 동물 상한 (목장_PRD 3.7)
 
 # ore selling (sell merchant): unit price, click sells 1, shift+click sells all
-# 광질 3티어 — 분당 10,000원 기준 (1분에 30세트 → 개당 333원)
+# 광질은 1분 30세트 기준 — 티어별 분당 이득(100/1,000/10,000/100,000원)에 맞춘 개당가
 ORE_SELL_PRICES = {
-    "stone": 333,
-    "coal": 333,
-    "iron": 333,
-    "gold": 333,
+    "stone": 3,  # 1티어 (100원/분)
+    "coal": 33,  # 2티어 (1,000원/분)
+    "iron": 333,  # 3티어 (10,000원/분)
+    "gold": 3333,  # 4티어 (100,000원/분)
 }
 SELL_PAGES = (
     ("stone", "coal", "iron"),
@@ -43,21 +43,21 @@ DEFAULT_ORE_SELL_ROWS = tuple(
 )
 
 # 농사지 판매 (작물 — 가격 기본값, 농장_PRD 7장 결정사항)
-# 농사 1티어 — 분당 100원 기준 (1작물 3분 주기 → 개당 300원)
+# 농사는 1작물 3분 주기 — 티어별 분당 이득(100/1,000/10,000원)×3분 = 개당가
 FARM_SELL_PAGES = (
     (
-        ("wheat", 300, "resource"),
-        ("potato", 300, "resource"),
-        ("strawberry", 300, "resource"),
+        ("wheat", 300, "resource"),  # 1티어 (100원/분)
+        ("potato", 3000, "resource"),  # 2티어 (1,000원/분)
+        ("strawberry", 30000, "resource"),  # 3티어 (10,000원/분)
     ),
 )
 
 # ?띿궗吏 ?곸젏 ?곹뭹 (F4?먯꽌 ??ぉ???쒖감 異붽?)
 RANCH_SHOP_PAGES = [
     (
-        ("CHICKEN", 60000, "chicken +1 (max 10)", None, "ranch_animal", "chicken"),
-        ("COW", 180000, "cow +1 (max 10)", None, "ranch_animal", "cow"),
-        ("PIG", 300000, "pig +1 (max 10)", None, "ranch_animal", "pig"),
+        ("CHICKEN", 6000, "chicken +1 (max 10)", None, "ranch_animal", "chicken"),
+        ("COW", 60000, "cow +1 (max 10)", None, "ranch_animal", "cow"),
+        ("PIG", 600000, "pig +1 (max 10)", None, "ranch_animal", "pig"),
     ),
     (
         ("HUNTING KNIFE", 150, "hunt: meat x min(knife, animal)", None, "knife", None),
@@ -86,19 +86,19 @@ RANCH_SHOP_PAGES = [
 # 자원가 = 기본값(목장_PRD 7장), 동물가 = 구매가의 절반(3.7 확정)
 RANCH_SELL_PAGES = (
     (
-        ("egg", 2000, "resource"),
-        ("milk", 2000, "resource"),
-        ("mushroom", 2000, "resource"),
+        ("egg", 200, "resource"),  # 1티어 (100원/분)
+        ("milk", 2000, "resource"),  # 2티어 (1,000원/분)
+        ("mushroom", 20000, "resource"),  # 3티어 (10,000원/분)
     ),
     (
-        ("chicken", 2000, "resource"),
-        ("beef", 2000, "resource"),
-        ("pork", 2000, "resource"),
+        ("chicken", 200, "resource"),  # 고기 닭 1티어
+        ("beef", 2000, "resource"),  # 고기 소 2티어
+        ("pork", 20000, "resource"),  # 고기 돼지 3티어
     ),
     (
-        ("chicken", 30000, "animal"),
-        ("cow", 90000, "animal"),
-        ("pig", 150000, "animal"),
+        ("chicken", 3000, "animal"),  # 동물 판매 = 구매가 절반 (닭 1티어)
+        ("cow", 30000, "animal"),  # 소 2티어
+        ("pig", 300000, "animal"),  # 돼지 3티어
     ),
 )
 
