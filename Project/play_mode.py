@@ -164,12 +164,37 @@ def begin_loaded():
 
 
 # --- 엔딩 클리어 화면 ---
-CLEAR_CONTINUE_RECT = (140, 95, 315, 145)  # [ CONTINUE ] 클릭 영역
-CLEAR_TITLE_RECT = (345, 95, 495, 145)  # [ TITLE ] 클릭 영역
-CLEAR_QUIT_RECT = (525, 95, 660, 145)  # [ QUIT ] 클릭 영역
+# 버튼은 clear.png에 그려진 이미지를 그대로 사용 (TITLE = 타이틀로 / NEXT = 계속 진행)
+# 좌표는 clear.png 원본 픽셀 (1532x840) 기준 — 화면 배율에 맞춰 변환해 클릭 영역 계산
+CLEAR_TITLE_BTN = (578, 385, 750, 570)  # 초록 TITLE 버튼
+CLEAR_NEXT_BTN = (783, 385, 955, 570)  # 어두운 NEXT 버튼
 _clear_image = None
 _clear_font = None
 _clear_font_small = None
+
+
+def _ensure_clear_assets():
+    """클리어 화면 에셋 로드 (캔버스 오픈 후)."""
+    global _clear_image, _clear_font, _clear_font_small
+    if _clear_image is None:
+        _clear_image = load_image("assets/ui/clear.png")
+        _clear_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 20)
+        _clear_font_small = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+
+
+def _clear_button_rect(box):
+    """clear.png 버튼 영역(원본 픽셀) → 화면 좌표 (좌상단, 우하단)."""
+    _ensure_clear_assets()
+    w, h = _clear_image.w, _clear_image.h
+    scale = min(camera.SCREEN_WIDTH / w, camera.SCREEN_HEIGHT / h)
+    dw, dh = round(w * scale), round(h * scale)
+    left = camera.SCREEN_WIDTH // 2 - dw // 2
+    top = camera.SCREEN_HEIGHT // 2 - dh // 2
+    x0 = left + round(box[0] * scale)
+    y0 = top + round(box[1] * scale)
+    x1 = left + round(box[2] * scale)
+    y1 = top + round(box[3] * scale)
+    return (x0, camera.SCREEN_HEIGHT - y1, x1, camera.SCREEN_HEIGHT - y0)
 
 
 def _in_rect(rect, x, y):
@@ -200,12 +225,8 @@ def _continue_endless():
 
 
 def _draw_clear():
-    """클리어 화면: clear 이미지 + 플레이 통계 + TITLE/QUIT 버튼."""
-    global _clear_image, _clear_font, _clear_font_small
-    if _clear_image is None:
-        _clear_image = load_image("assets/ui/clear.png")
-        _clear_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 20)
-        _clear_font_small = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+    """클리어 화면: clear 이미지(TITLE/NEXT 버튼 포함) + 플레이 통계."""
+    _ensure_clear_assets()
     # 배경 이미지를 화면에 맞춰 비율 유지로맞춤 (검은 여백)
     w, h = _clear_image.w, _clear_image.h
     scale = min(camera.SCREEN_WIDTH / w, camera.SCREEN_HEIGHT / h)
@@ -237,16 +258,6 @@ def _draw_clear():
     for label, value in lines:
         _clear_font_small.draw(565, y, f"{label:<11} {value}", (70, 70, 70))
         y -= 26
-    # 하단 버튼: CONTINUE(무한 모드) / TITLE(타이틀로) / QUIT(종료)
-    for rect, label, color in (
-        (CLEAR_CONTINUE_RECT, "CONTINUE", (30, 120, 60)),
-        (CLEAR_TITLE_RECT, "TITLE", (40, 90, 170)),
-        (CLEAR_QUIT_RECT, "QUIT", (170, 50, 50)),
-    ):
-        cx = (rect[0] + rect[2]) // 2
-        cy = (rect[1] + rect[3]) // 2
-        text = f"[ {label} ]"
-        _clear_font.draw(cx - len(text) * 6, cy - 10, text, color)
 
 
 def handle_events():
@@ -256,22 +267,20 @@ def handle_events():
         if event.type == SDL_QUIT:
             quit = True
         elif clear_open:
-            # 엔딩 클리어 화면: TITLE/QUIT 버튼만 처리
+            # 엔딩 클리어 화면: clear.png의 이미지 버튼만 처리
+            #   TITLE → 타이틀 모드 / NEXT → 게임 계속 진행
             if (
                 event.type == SDL_MOUSEBUTTONDOWN
                 and getattr(event, "button", 1) == 1
             ):
                 x = event.x
                 y = camera.SCREEN_HEIGHT - event.y
-                if _in_rect(CLEAR_CONTINUE_RECT, x, y):
-                    sfx.play("click")
-                    _continue_endless()
-                elif _in_rect(CLEAR_TITLE_RECT, x, y):
+                if _in_rect(_clear_button_rect(CLEAR_TITLE_BTN), x, y):
                     sfx.play("click")
                     _goto_title()
-                elif _in_rect(CLEAR_QUIT_RECT, x, y):
+                elif _in_rect(_clear_button_rect(CLEAR_NEXT_BTN), x, y):
                     sfx.play("click")
-                    quit = True
+                    _continue_endless()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
             if save_menu.open:
                 save_menu.close(player)
