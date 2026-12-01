@@ -113,8 +113,8 @@ def _eat_seconds():
 
 
 def _entry_chance():
-    """입장 확률 — 장식 +1마다 +10%, 상한 90% (손님_PRD 3.8)."""
-    return min(0.90, ENTRY_BASE_CHANCE + 0.10 * _decor_count())
+    """입장 확률 — 장식 +1마다 +4%, 상한 90% (최대 10개 → 70%)."""
+    return min(0.90, ENTRY_BASE_CHANCE + 0.04 * _decor_count())
 
 
 def _max_orders():
@@ -127,9 +127,14 @@ def _max_orders():
 
 
 def _pay_total(bills):
-    """결제 금액 — Σ판매가 × (1 + 0.1 × 장식 + 0.2 × 큰 화분), 버림."""
+    """결제 금액 — Σ판매가 × (1 + 0.2 × 큰 화분), 버림 (장식 효과는 제거)."""
     raw = sum(game_state.DISH_PRICES.get(name, 0) for name in bills)
-    return int(raw * (1 + 0.10 * _decor_count() + 0.20 * _flower_large_count()))
+    return int(raw * (1 + 0.20 * _flower_large_count()))
+
+
+def _ext_max():
+    """기본 맵 외곽 최대 인원 — 장식 +1마다 +1 (최대 10개 → 15)."""
+    return EXT_MAX + _decor_count()
 
 
 def _seat_position(index):
@@ -176,7 +181,7 @@ def _spawn_ext(x, y, direction, appearance=None):
 
 def _try_spawn_exterior():
     """좌우 끝 중 하나에서 단방향으로 생성 (손님_PRD 3.2)."""
-    if len(ext_guests) >= EXT_MAX:
+    if len(ext_guests) >= _ext_max():
         return
     if random.randrange(2):
         _spawn_ext(0, random.uniform(*EXT_Y_RANGE), 1)
