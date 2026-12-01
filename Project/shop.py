@@ -249,11 +249,11 @@ ITEM_PAGES = (
     (
         ("IRON MINER", 5000, "iron miner+1", None, "miner", "iron"),
         ("GOLD MINER", 10000, "gold miner+1", None, "miner", "gold"),
-        ("COAL TUNNEL PASS", 500, "coal mine open", None, "pass", "coal"),
+        ("COAL TUNNEL PASS", 800, "coal mine open", None, "pass", "coal"),  # 석탄 990원/분 기준
     ),
     (
-        ("IRON TUNNEL PASS", 1200, "iron mine open", None, "pass", "iron"),
-        ("GOLD TUNNEL PASS", 3000, "gold mine open", None, "pass", "gold"),
+        ("IRON TUNNEL PASS", 1300, "iron mine open", None, "pass", "iron"),  # 철 1,980원/분 기준
+        ("GOLD TUNNEL PASS", 2000, "gold mine open", None, "pass", "gold"),  # 금 3,990원/분 기준
     ),
 )
 
