@@ -19,6 +19,11 @@ SPRITE_FRAME_SIZE = 108
 WALK_FRAME_COUNT = 8
 MINING_FRAME_COUNT = 9
 FARM_WORK_FRAME_COUNT = 9
+# 기본 맵 도로 밴드 (world_background 모래길 실측, bottom-origin 월드 y 87~198)
+# 발이 길 위에 오도록 중심만 이 범위로 제한한다 (탑뷰 씬은 제외)
+WORLD_PATH_Y = 142
+WORLD_PATH_Y_MIN = 135
+WORLD_PATH_Y_MAX = 190
 PLAYER_SCALE = 1.5
 SPRITE_DRAW_WIDTH = round(56 * PLAYER_SCALE)
 SPRITE_DRAW_HEIGHT = round(64 * PLAYER_SCALE)
@@ -49,7 +54,7 @@ class Player:
 
     def __init__(self):
         self.x = 64
-        self.y = 300
+        self.y = WORLD_PATH_Y
         self.speed = WALK_SPEED_PIXELS_PER_SECOND
         self.frame = 0
         self.frame_timer = 0.0
@@ -158,6 +163,13 @@ class Player:
         if self.movement_locked:
             self.pressed_keys.clear()
             self._update_state()
+
+        # 기본 맵에서는 도로 밴드 안만 이동 (탑뷰 씬은 원래 좌표 유지)
+        if not self.top_view:
+            if self.y < WORLD_PATH_Y_MIN:
+                self.y = WORLD_PATH_Y_MIN
+            elif self.y > WORLD_PATH_Y_MAX:
+                self.y = WORLD_PATH_Y_MAX
 
         if self.mining:
             self.mining_frame_timer += delta_time

@@ -47,7 +47,8 @@ def draw_character_frame(image, index, x, y, flip=""):
 
 
 class Building:
-    def __init__(self, image_path, x, y=325):
+    def __init__(self, image_path, x, y=267):
+        # 콘텐츠 하단이 기본 맵 도로 상단(y=198)에 닿도록 중심 y=267
         self.image = load_image(image_path)
         self.x = x
         self.y = y

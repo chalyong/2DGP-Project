@@ -50,7 +50,7 @@ from mine_entrance import MineEntrance
 from tunnel_ore import TunnelOre
 from auto_npc import Miner
 from farm import FarmZone
-from player import Player
+from player import Player, WORLD_PATH_Y
 from hud import Hud
 from shop import (
     BUFFET_SHOP_PAGES,
@@ -442,7 +442,7 @@ def leave_farm():
     sfx.play("door")
     reset_world()
     player.x = 480
-    player.y = 300
+    player.y = WORLD_PATH_Y
     camera.follow(player.x)
 
 
@@ -495,7 +495,7 @@ def leave_ranch():
     sfx.play("door")
     reset_world()
     player.x = 800
-    player.y = 300
+    player.y = WORLD_PATH_Y
     camera.follow(player.x)
 
 
@@ -537,7 +537,7 @@ def leave_buffet():
     sfx.play("door")
     reset_world()
     player.x = 1120
-    player.y = 300
+    player.y = WORLD_PATH_Y
     camera.follow(player.x)
 
 
@@ -557,7 +557,7 @@ def leave_mine():
     sfx.play("door")
     reset_world()
     player.x = 1440
-    player.y = 300
+    player.y = WORLD_PATH_Y
     camera.follow(player.x)
 
 
