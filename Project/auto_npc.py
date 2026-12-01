@@ -12,6 +12,14 @@ import ranch
 import sfx
 from player import WALK_SPEED_PIXELS_PER_SECOND
 
+# 동물 소리는 목장 씬에 있을 때만 재생한다 (main의 enter_ranch/reset_world가 갱신)
+in_ranch = False
+
+
+def _play_animal_sound(animal):
+    if in_ranch:
+        sfx.play(animal)
+
 
 # frames inside mine_miner_mining.png (left, bottom, width, height)
 FRAMES = (
@@ -378,7 +386,7 @@ def _apply_manager_collect(m, now):
     game_state.collected_items[resource] += amount
     game_state.animal_cooldowns[animal] = now
     game_state.ranch_events.append((animal, resource, amount))
-    sfx.play(animal)  # 동물 소리 (달걀/우유/버섯 획득)
+    _play_animal_sound(animal)  # 동물 소리 (달걀/우유/버섯 획득)
 
 
 def _update_breeder(now):
@@ -397,7 +405,7 @@ def _update_breeder(now):
         count = game_state.animal_counts[animal]
         if 2 <= count < game_state.ANIMAL_LIMIT_PER_ZONE:
             game_state.animal_counts[animal] += 1
-            sfx.play(animal)  # 교배 완료 — 해당 동물 소리
+            _play_animal_sound(animal)  # 교배 완료 — 해당 동물 소리
 
 
 def _update_managers(now):
