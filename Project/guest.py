@@ -311,6 +311,14 @@ def _try_admit():
     if _admitted_count() >= _seat_count():
         return False  # 결제 대기 + 식사(주문) 중 최대치 = 의자 수 (손님_PRD 3.3)
     member = arrived[0]
+    if sum(game_state.cooked_items.values()) <= 0:
+        # 음식이 없으면 입장 즉시 퇴장 — 자리 잡지 않고 그냥 감 (LEAVE는 인원 미포함)
+        member["state"] = "LEAVE"
+        member["target"] = EXIT_DOOR
+        member["since"] = get_time()
+        member["bills"] = []
+        member["orders_done"] = 0
+        return True
     member["state"] = "TO_ORDER"
     member["target"] = ENTRY_SPOT
     member["since"] = get_time()
