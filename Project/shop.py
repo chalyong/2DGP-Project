@@ -60,25 +60,25 @@ RANCH_SHOP_PAGES = [
         ("PIG", 12000, "pig +1 (max 10)", None, "ranch_animal", "pig"),
     ),
     (
-        ("HUNTING KNIFE", 150, "hunt: meat x min(knife, animal)", None, "knife", None),
+        ("HUNTING KNIFE", 300, "hunt: meat x min(knife, animal)", None, "knife", None),
         (
             "ANIMAL FEED",
-            250,
+            1500,
             "ranch cooldown -15s (max 5)",
             None,
             "animal_feed",
             None,
         ),
-        ("CHICKEN MANAGER", 500, "auto collect (max 1)", None, "manager", "chicken"),
+        ("CHICKEN MANAGER", 7000, "auto collect (max 1)", None, "manager", "chicken"),
     ),
     (
-        ("COW MANAGER", 800, "auto collect (max 1)", None, "manager", "cow"),
-        ("PIG MANAGER", 1200, "auto collect (max 1)", None, "manager", "pig"),
-        ("CHICKEN BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "chicken"),
+        ("COW MANAGER", 15000, "auto collect (max 1)", None, "manager", "cow"),
+        ("PIG MANAGER", 30000, "auto collect (max 1)", None, "manager", "pig"),
+        ("CHICKEN BREEDER", 2000, "breed +1 / 60s (max 1)", None, "breeder", "chicken"),
     ),
     (
-        ("COW BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "cow"),
-        ("PIG BREEDER", 1000, "breed +1 / 60s (max 1)", None, "breeder", "pig"),
+        ("COW BREEDER", 4000, "breed +1 / 60s (max 1)", None, "breeder", "cow"),
+        ("PIG BREEDER", 8000, "breed +1 / 60s (max 1)", None, "breeder", "pig"),
     ),
 ]
 
@@ -104,11 +104,11 @@ RANCH_SELL_PAGES = (
 
 FARM_SHOP_PAGES = [
     (
-        ("STONE HOE", 200, "wheat+2", ("stone", 10), "farm_tool", None),
-        ("IRON HOE", 600, "wheat+3, potato+2", ("iron", 10), "farm_tool", None),
+        ("STONE HOE", 1500, "wheat+2", ("stone", 10), "farm_tool", None),
+        ("IRON HOE", 3000, "wheat+3, potato+2", ("iron", 10), "farm_tool", None),
         (
             "GOLD HOE",
-            1500,
+            6000,
             "wheat+5, potato+3, strawberry+2",
             ("gold", 10),
             "farm_tool",
@@ -116,11 +116,11 @@ FARM_SHOP_PAGES = [
         ),
     ),
     (
-        ("FERTILIZER", 300, "growth time -15s (max 5)", None, "farm_tool", None),
-        ("POTATO UNLOCK", 400, "potato zone open", None, "farm_unlock", "potato"),
+        ("FERTILIZER", 2000, "growth time -15s (max 5)", None, "farm_tool", None),
+        ("POTATO UNLOCK", 15000, "potato zone open", None, "farm_unlock", "potato"),
         (
             "STRAWBERRY UNLOCK",
-            800,
+            30000,
             "strawberry zone open",
             None,
             "farm_unlock",
@@ -128,11 +128,11 @@ FARM_SHOP_PAGES = [
         ),
     ),
     (
-        ("WHEAT FARMER", 500, "wheat auto harvest", None, "farmer", "wheat"),
-        ("POTATO FARMER", 800, "potato auto harvest", None, "farmer", "potato"),
+        ("WHEAT FARMER", 7000, "wheat auto harvest", None, "farmer", "wheat"),
+        ("POTATO FARMER", 15000, "potato auto harvest", None, "farmer", "potato"),
         (
             "STRAWBERRY FARMER",
-            1200,
+            30000,
             "strawberry auto harvest",
             None,
             "farmer",
@@ -147,7 +147,7 @@ BUFFET_SHOP_PAGES = [
     (
         (
             "CHAIR",
-            100,
+            1000,
             "seat +1 (max 10)",
             ("stone", 10),
             "buffet_facility",
@@ -155,7 +155,7 @@ BUFFET_SHOP_PAGES = [
         ),
         (
             "TABLE",
-            300,
+            3000,
             "table +1 (seats x2 per table)",
             ("iron", 10),
             "buffet_facility",
@@ -163,7 +163,7 @@ BUFFET_SHOP_PAGES = [
         ),
         (
             "DECOR",
-            500,
+            2000,
             "decor +1 (tip & entry rate up)",
             ("gold", 3),
             "buffet_facility",
@@ -173,7 +173,7 @@ BUFFET_SHOP_PAGES = [
     (
         (
             "DRINK DISPENSER",
-            400,
+            2000,
             "+10% extra meal chance (max 4)",
             ("coal", 10),
             "buffet_facility",
@@ -181,7 +181,7 @@ BUFFET_SHOP_PAGES = [
         ),
         (
             "SMALL FLOWER",
-            250,
+            1500,
             "eat time -10% (max = tables)",
             ("gold", 10),
             "buffet_facility",
@@ -189,7 +189,7 @@ BUFFET_SHOP_PAGES = [
         ),
         (
             "LARGE FLOWER",
-            800,
+            4000,
             "payment +20% (max 10)",
             ("gold", 10),
             "buffet_facility",
@@ -199,7 +199,7 @@ BUFFET_SHOP_PAGES = [
     (
         (
             "GREETER",
-            600,
+            5000,
             "auto admit every 60s",
             ("stone", 10),
             "buffet_staff",
@@ -207,7 +207,7 @@ BUFFET_SHOP_PAGES = [
         ),
         (
             "GREETER UP",
-            400,
+            2000,
             "admit interval -10s",
             None,
             "buffet_staff_upgrade",
@@ -217,7 +217,7 @@ BUFFET_SHOP_PAGES = [
     (
         (
             "CASHIER",
-            600,
+            5000,
             "auto pay every 60s",
             ("iron", 5),
             "buffet_staff",
@@ -225,7 +225,7 @@ BUFFET_SHOP_PAGES = [
         ),
         (
             "CASHIER UP",
-            400,
+            2000,
             "pay interval -10s",
             None,
             "buffet_staff_upgrade",
@@ -235,20 +235,25 @@ BUFFET_SHOP_PAGES = [
 ]
 
 # name, price, description, required ore (name, count) or None, kind, kind target
+# 상점 가격 기준 (2026-12-01 경제 재편)
+#   등급별 분당 수입: T1 500원 · T2 1,000원 · T3 2,000원 · T4 4,000원
+#   광질 실수입: 돌 480 · 석탄 990 · 철 1,980 · 금 3,990 원/분
+#   회수 시간 기준: 도구 3분 · 자동화 NPC 10분 · 교배자 4분 · 동물 60분
+#                   입장권 0.5~0.8분 · 뷔페 시설/직원은 손님 수입 기준
 ITEM_PAGES = (
     (
-        ("WOOD PICKAXE", 100, "stone+2", None, "tool", None),
-        ("STONE PICKAXE", 300, "stone+3, coal+2", ("stone", 10), "tool", None),
-        ("IRON PICKAXE", 800, "stone+5, coal+3, iron+2", ("coal", 10), "tool", None),
+        ("WOOD PICKAXE", 1500, "stone+2", None, "tool", None),
+        ("STONE PICKAXE", 3000, "stone+3, coal+2", ("stone", 10), "tool", None),
+        ("IRON PICKAXE", 6000, "stone+5, coal+3, iron+2", ("coal", 10), "tool", None),
     ),
     (
-        ("GOLD PICKAXE", 1500, "stone+10, coal+5, iron+3, gold+2", ("iron", 10), "tool", None),
-        ("STONE MINER", 1000, "stone miner+1", None, "miner", "stone"),
-        ("COAL MINER", 2500, "coal miner+1", None, "miner", "coal"),
+        ("GOLD PICKAXE", 12000, "stone+10, coal+5, iron+3, gold+2", ("iron", 10), "tool", None),
+        ("STONE MINER", 5000, "stone miner+1", None, "miner", "stone"),
+        ("COAL MINER", 10000, "coal miner+1", None, "miner", "coal"),
     ),
     (
-        ("IRON MINER", 5000, "iron miner+1", None, "miner", "iron"),
-        ("GOLD MINER", 10000, "gold miner+1", None, "miner", "gold"),
+        ("IRON MINER", 20000, "iron miner+1", None, "miner", "iron"),
+        ("GOLD MINER", 40000, "gold miner+1", None, "miner", "gold"),
         ("COAL TUNNEL PASS", 800, "coal mine open", None, "pass", "coal"),  # 석탄 990원/분 기준
     ),
     (
@@ -404,7 +409,7 @@ def effective_price(price, name, kind, target):
     owned = _escalation_owned(name, kind, target)
     if owned <= 0:
         return price
-    return int(price * (1.5 ** owned))
+    return int(price * (1.2 ** owned))
 
 
 def _row_limit(name, kind, target):
