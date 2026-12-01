@@ -163,7 +163,7 @@ BUFFET_SHOP_PAGES = [
         (
             "GREETER",
             600,
-            "auto admit every 60s (max 1)",
+            "auto admit every 60s",
             ("stone", 10),
             "buffet_staff",
             "greeter",
@@ -171,7 +171,7 @@ BUFFET_SHOP_PAGES = [
         (
             "GREETER UP",
             400,
-            "greeter interval -10s (max Lv5)",
+            "admit interval -10s",
             None,
             "buffet_staff_upgrade",
             "greeter",
@@ -181,7 +181,7 @@ BUFFET_SHOP_PAGES = [
         (
             "CASHIER",
             600,
-            "auto pay every 60s (max 1)",
+            "auto pay every 60s",
             ("iron", 5),
             "buffet_staff",
             "cashier",
@@ -189,7 +189,7 @@ BUFFET_SHOP_PAGES = [
         (
             "CASHIER UP",
             400,
-            "cashier interval -10s (max Lv5)",
+            "pay interval -10s",
             None,
             "buffet_staff_upgrade",
             "cashier",
@@ -239,7 +239,9 @@ CROP_ITEM_ASSETS = {
 }
 _icon_cache = {}
 ICON_WIDTH = 42
-ICON_MAX_HEIGHT = 70  # ?몃줈濡?湲??꾩씠肄?愿묐? ????理쒕? ?믪씠 (??媛꾧꺽 80?먯꽌 ?덉쟾)
+ICON_MAX_HEIGHT = 70  # 세로 아이콘의 최대 높이 (그보다 크면 축소)
+# 원본 해상도 단일행 4프레임 시트 마커 — 로드 후 이미지 폭으로 첫 프레임 계산
+FIRST_FRAME_CLIP = "__first_frame__"
 
 
 def item_image(name, prefer_item=False):
@@ -261,6 +263,19 @@ def item_image(name, prefer_item=False):
         return "assets/item/hunting_knife.png", None
     if upper.endswith("MANAGER"):
         return "assets/npc/ranch_manager_idle.png", (0, 0, 64, 64)
+    if upper == "CHAIR":
+        return "assets/buildings/buffet_chair.png", None
+    if upper == "TABLE":
+        return "assets/buildings/buffet_table.png", None
+    if upper in ("DECOR", "DECOR UP"):
+        # 장식은 전용 아이콘이 없어 화분으로 표시
+        return "assets/item/decor_plant.png", None
+    if "GREETER" in upper:
+        # 입장 직원: 계산대 위쪽(입장) 담당 — 뷔페 상인 시트로 구분 (손님_PRD 3.10)
+        return "assets/npc/buffet_shopkeeper.png", FIRST_FRAME_CLIP
+    if "CASHIER" in upper:
+        # 결제 직원: 계산대 아래쪽(결제) 담당 — 광산 상인 시트로 구분
+        return "assets/npc/mine_merchant_idle.png", FIRST_FRAME_CLIP
     if upper.endswith("BREEDER"):
         return "assets/npc/breeder_idle.png", (0, 0, 64, 64)
     if upper in ("CHICKEN", "COW", "PIG"):
@@ -302,6 +317,10 @@ def draw_item_icon(name, x, y, size=ICON_WIDTH, prefer_item=False):
     if image is None:
         image = load_image(path)
         _icon_cache[path] = image
+    if clip == FIRST_FRAME_CLIP:
+        # 가로 4프레임 시트에서 첫 프레임 전체를 아이콘 영역으로 사용
+        cell_width = image.w // 4
+        clip = (0, 0, cell_width, image.h)
     if clip is None:
         source_width, source_height = image.w, image.h
     else:
@@ -652,7 +671,7 @@ class Shop:
                     else (255, 150, 120)
                 )
                 self.item_font.draw(
-                    450,
+                    520,
                     y,
                     f"{owned}/{MAX_MINERS_PER_ZONE}",
                     count_color,
@@ -665,7 +684,7 @@ class Shop:
                     else (255, 150, 120)
                 )
                 self.item_font.draw(
-                    450,
+                    520,
                     y,
                     f"{owned}/{auto_npc.MAX_PER_ZONE}",
                     count_color,
@@ -678,14 +697,14 @@ class Shop:
                     else (255, 150, 120)
                 )
                 self.item_font.draw(
-                    450,
+                    520,
                     y,
                     f"{owned}/{MAX_ANIMALS_PER_ZONE}",
                     count_color,
                 )
             if kind == "knife":
                 self.item_font.draw(
-                    450, y, f"x {game_state.hunting_knives}", (255, 224, 120)
+                    520, y, f"x {game_state.hunting_knives}", (255, 224, 120)
                 )
             if kind == "manager":
                 owned = auto_npc.count_managers(target)
@@ -695,7 +714,7 @@ class Shop:
                     else (255, 150, 120)
                 )
                 self.item_font.draw(
-                    450,
+                    520,
                     y,
                     f"{owned}/{auto_npc.MAX_MANAGERS}",
                     count_color,
@@ -706,20 +725,35 @@ class Shop:
                     (255, 224, 120) if owned < 1 else (255, 150, 120)
                 )
                 self.item_font.draw(
-                    450, y, f"{owned}/1", count_color
+                    520, y, f"{owned}/1", count_color
                 )
             if kind == "buffet_staff":
                 owned = game_state.buffet_staff.get(target, 0)
+                # 역할 구분 라벨 (계산대 위쪽=입장 / 아래쪽=결제 — 손님_PRD 3.9)
+                role = "ADMIT" if target == "greeter" else "PAY"
                 self.item_font.draw(
-                    450,
+                    335,
+                    y,
+                    f"[{role}]",
+                    (225, 95, 95) if target == "greeter" else (95, 110, 240),
+                )
+                self.item_font.draw(
+                    520,
                     y,
                     f"{owned}/1",
                     (255, 150, 120) if owned else (255, 224, 120),
                 )
             if kind == "buffet_staff_upgrade":
                 level = game_state.buffet_staff.get(f"{target}_level", 0)
+                role = "ADMIT" if target == "greeter" else "PAY"
                 self.item_font.draw(
-                    450,
+                    335,
+                    y,
+                    f"[{role}]",
+                    (225, 95, 95) if target == "greeter" else (95, 110, 240),
+                )
+                self.item_font.draw(
+                    520,
                     y,
                     f"Lv {level}/{game_state.STAFF_MAX_LEVEL}",
                     (
