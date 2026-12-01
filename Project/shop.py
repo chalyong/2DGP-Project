@@ -147,7 +147,7 @@ BUFFET_SHOP_PAGES = [
             "CHAIR",
             100,
             "seat +1 (max 10)",
-            ("stone", 5),
+            ("stone", 10),
             "buffet_facility",
             "chair",
         ),
@@ -155,7 +155,7 @@ BUFFET_SHOP_PAGES = [
             "TABLE",
             300,
             "table +1 (seats x2 per table)",
-            ("iron", 5),
+            ("iron", 10),
             "buffet_facility",
             "table",
         ),
@@ -173,7 +173,7 @@ BUFFET_SHOP_PAGES = [
             "DRINK DISPENSER",
             400,
             "+10% extra meal chance (max 4)",
-            ("gold", 2),
+            ("coal", 10),
             "buffet_facility",
             "dispenser",
         ),
@@ -181,7 +181,7 @@ BUFFET_SHOP_PAGES = [
             "SMALL FLOWER",
             250,
             "eat time -10% (max = tables)",
-            ("iron", 3),
+            ("gold", 10),
             "buffet_facility",
             "flower_small",
         ),
@@ -189,7 +189,7 @@ BUFFET_SHOP_PAGES = [
             "LARGE FLOWER",
             800,
             "payment +20% (max 10)",
-            ("gold", 5),
+            ("gold", 10),
             "buffet_facility",
             "flower_large",
         ),
@@ -379,7 +379,7 @@ def draw_item_icon(name, x, y, size=ICON_WIDTH, prefer_item=False):
 
 
 def _escalation_owned(name, kind, target):
-    """가격 에스컬레이션 기준 소유 수 (비료·먹이·장식·농부·광부)."""
+    """가격 에스컬레이션 기준 소유 수 — 농부·광부 등은 종류별로 따로 센다."""
     if name == "FERTILIZER":
         return game_state.farm_tools.count("FERTILIZER")
     if name == "ANIMAL FEED":
@@ -387,9 +387,13 @@ def _escalation_owned(name, kind, target):
     if name == "DECOR":
         return game_state.buffet_facilities.get("decor", 0)
     if kind == "farmer":
-        return sum(game_state.npc_farmer_counts.values())
+        return game_state.npc_farmer_counts.get(target, 0)
     if kind == "miner":
-        return sum(game_state.miners.values())
+        return game_state.miners.get(target, 0)
+    if kind == "manager":
+        return game_state.npc_manager_counts.get(target, 0)
+    if kind == "breeder":
+        return 1 if game_state.breeders.get(target) else 0
     return 0
 
 
@@ -429,6 +433,48 @@ def _row_limit(name, kind, target):
             )
             return facilities.get("flower_small", 0), tables
     return None
+
+
+def _npc_owned(kind, target):
+    """NPC 소유 수 — 종류별(농부=작물, 광부=광물, 관리인/교배자=동물)."""
+    if kind == "farmer":
+        return game_state.npc_farmer_counts.get(target, 0)
+    if kind == "miner":
+        return game_state.miners.get(target, 0)
+    if kind == "manager":
+        return game_state.npc_manager_counts.get(target, 0)
+    if kind == "breeder":
+        return 1 if game_state.breeders.get(target) else 0
+    return 0
+
+
+# 뷔페 시설물별 요구 광물 — 소유 1개마다 +10 (기본 10)
+FACILITY_ORES = {
+    "chair": "stone",
+    "table": "iron",
+    "dispenser": "coal",
+    "flower_small": "gold",
+    "flower_large": "gold",
+}
+
+
+def effective_requirement(requirement, name, kind, target):
+    """동적 자원 요구량 — 시설물은 소유수마다 +10, NPC는 3번째 구매부터 티어 광물.
+
+    NPC 티어: 1~2는 돈만, 3~4 석탄 아닌 돌10/30, 5~6 석탄10/30,
+    7~8 철10/30, 9~10 금10/30 (다음 티어 광물을 서서히 요구).
+    """
+    if kind == "buffet_facility" and target in FACILITY_ORES:
+        owned = game_state.buffet_facilities.get(target, 0)
+        return (FACILITY_ORES[target], 10 * (owned + 1))
+    if kind in ("farmer", "miner", "manager", "breeder"):
+        number = _npc_owned(kind, target) + 1
+        if number <= 2:
+            return None
+        index = number - 3
+        ore = ("stone", "coal", "iron", "gold")[min(index // 2, 3)]
+        return (ore, 10 if index % 2 == 0 else 30)
+    return requirement
 
 
 class Shop:
@@ -543,7 +589,10 @@ class Shop:
 
     def _buy(self, item):
         name, price, description, requirement, kind, target = item
-        price = effective_price(price, name, kind, target)  # 소유수마다 +20%
+        price = effective_price(price, name, kind, target)  # 소유수마다 +50%
+        requirement = effective_requirement(
+            requirement, name, kind, target
+        )  # 시설 +10/개, NPC 티어 광물
         if kind == "tool" and name in game_state.tools:
             self.message = "ALREADY OWNED"
             self.message_time = get_time()
@@ -792,6 +841,9 @@ class Shop:
             self.item_font.draw(165, y, name, (235, 235, 235))
             shown_price = effective_price(price, name, kind, target)
             self.item_font.draw(600, y, f"$ {shown_price:,}", (255, 224, 120))
+            requirement = effective_requirement(
+                requirement, name, kind, target
+            )
             if requirement:
                 ore, count = requirement
                 image = self.ore_images[ore]
