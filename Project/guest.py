@@ -363,11 +363,12 @@ def handle_space(player):
 
 
 def _staff_interval(kind):
-    """직원 자동 처리 주기 — 업그레이드당 10초 감소, 레벨5에서 10초 (손님_PRD 3.10)."""
+    """직원 자동 처리 주기 — 업그레이드당 10초 감소, 6레벨에서 1초 (손님_PRD 3.10)."""
     level = game_state.buffet_staff.get(f"{kind}_level", 0)
-    return (
+    return max(
+        1.0,
         game_state.STAFF_BASE_INTERVAL
-        - game_state.STAFF_UPGRADE_STEP * level
+        - game_state.STAFF_UPGRADE_STEP * level,
     )
 
 

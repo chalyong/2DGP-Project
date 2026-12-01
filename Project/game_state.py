@@ -197,12 +197,12 @@ buffet_facilities = dict(BUFFET_FACILITIES_START)
 buffet_staff = {
     "greeter": 0,  # 입장 직원 보유 (0/1)
     "cashier": 0,  # 결제 직원 보유 (0/1)
-    "greeter_level": 0,  # 입장 주기 업그레이드 (0~5)
-    "cashier_level": 0,  # 결제 주기 업그레이드 (0~5)
+    "greeter_level": 0,  # 입장 주기 업그레이드 (0~6)
+    "cashier_level": 0,  # 결제 주기 업그레이드 (0~6)
 }
 STAFF_BASE_INTERVAL = 60.0  # 기본 자동 처리 주기(초) — 1분에 1회
-STAFF_UPGRADE_STEP = 10.0  # 업그레이드당 10초 감소
-STAFF_MAX_LEVEL = 5  # 총 5회 (60초 → 10초)
+STAFF_UPGRADE_STEP = 10.0  # 업그레이드당 10초 감소 (6레벨에서 1초)
+STAFF_MAX_LEVEL = 6  # 총 6회 (60초 → 1초)
 
 # 농사지: 구역 해금 상태와 심은 작물
 # crop_slots 키: (작물, 칸 인덱스) -> 심은 시각(get_time())
