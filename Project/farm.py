@@ -144,9 +144,13 @@ class FarmZone:
         now = get_time()
         slot = game_state.crop_slots.get(key)
         stage_seconds = game_state.crop_stage_seconds(STAGE_SECONDS)
-        if slot is None:
+        stage = (
+            crop_stage(slot, now, stage_seconds) if slot is not None else None
+        )
+        if stage is None:
+            # 빈 칸이거나 수확 직후 재성장 대기 칸 → 다시 심는다 (농부와 동일)
             kind = "plant"
-        elif crop_stage(slot, now, stage_seconds) == READY_STAGE:
+        elif stage == READY_STAGE:
             kind = "harvest"
         else:
             return
