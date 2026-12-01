@@ -24,11 +24,12 @@ MAX_MINERS_PER_ZONE = 10
 MAX_ANIMALS_PER_ZONE = game_state.ANIMAL_LIMIT_PER_ZONE  # 목장 구역 동물 상한 (목장_PRD 3.7)
 
 # ore selling (sell merchant): unit price, click sells 1, shift+click sells all
+# 광질 3티어 — 분당 10,000원 기준 (1분에 30세트 → 개당 333원)
 ORE_SELL_PRICES = {
-    "stone": 5,
-    "coal": 20,
-    "iron": 60,
-    "gold": 200,
+    "stone": 333,
+    "coal": 333,
+    "iron": 333,
+    "gold": 333,
 }
 SELL_PAGES = (
     ("stone", "coal", "iron"),
@@ -42,20 +43,21 @@ DEFAULT_ORE_SELL_ROWS = tuple(
 )
 
 # 농사지 판매 (작물 — 가격 기본값, 농장_PRD 7장 결정사항)
+# 농사 1티어 — 분당 100원 기준 (1작물 3분 주기 → 개당 300원)
 FARM_SELL_PAGES = (
     (
-        ("wheat", 15, "resource"),
-        ("potato", 25, "resource"),
-        ("strawberry", 40, "resource"),
+        ("wheat", 300, "resource"),
+        ("potato", 300, "resource"),
+        ("strawberry", 300, "resource"),
     ),
 )
 
 # ?띿궗吏 ?곸젏 ?곹뭹 (F4?먯꽌 ??ぉ???쒖감 異붽?)
 RANCH_SHOP_PAGES = [
     (
-        ("CHICKEN", 300, "chicken +1 (max 10)", None, "ranch_animal", "chicken"),
-        ("COW", 900, "cow +1 (max 10)", None, "ranch_animal", "cow"),
-        ("PIG", 1500, "pig +1 (max 10)", None, "ranch_animal", "pig"),
+        ("CHICKEN", 60000, "chicken +1 (max 10)", None, "ranch_animal", "chicken"),
+        ("COW", 180000, "cow +1 (max 10)", None, "ranch_animal", "cow"),
+        ("PIG", 300000, "pig +1 (max 10)", None, "ranch_animal", "pig"),
     ),
     (
         ("HUNTING KNIFE", 150, "hunt: meat x min(knife, animal)", None, "knife", None),
@@ -84,19 +86,19 @@ RANCH_SHOP_PAGES = [
 # 자원가 = 기본값(목장_PRD 7장), 동물가 = 구매가의 절반(3.7 확정)
 RANCH_SELL_PAGES = (
     (
-        ("egg", 10, "resource"),
-        ("milk", 30, "resource"),
-        ("mushroom", 25, "resource"),
+        ("egg", 2000, "resource"),
+        ("milk", 2000, "resource"),
+        ("mushroom", 2000, "resource"),
     ),
     (
-        ("chicken", 50, "resource"),
-        ("beef", 90, "resource"),
-        ("pork", 70, "resource"),
+        ("chicken", 2000, "resource"),
+        ("beef", 2000, "resource"),
+        ("pork", 2000, "resource"),
     ),
     (
-        ("chicken", 150, "animal"),
-        ("cow", 450, "animal"),
-        ("pig", 750, "animal"),
+        ("chicken", 30000, "animal"),
+        ("cow", 90000, "animal"),
+        ("pig", 150000, "animal"),
     ),
 )
 

@@ -35,17 +35,18 @@ RECIPES = (
 cooked_items = {name: 0 for name, _ in RECIPES}
 
 # 요리 판매가 (뷔페_PRD 3.3 표 — 손님 결제에 사용, 손님_PRD 4)
+# 재료 원가 기준: 감자/밀/딸기 300원, 달걀/우유/버섯/고기 2,000원
 DISH_PRICES = {
-    "FRENCH FRIES": 40,
-    "EGG BREAD": 60,
-    "BERRY DESSERT": 90,
-    "MUSHROOM SOUP": 80,
-    "STEAK": 200,
+    "FRENCH FRIES": 400,
+    "EGG BREAD": 2500,
+    "BERRY DESSERT": 2500,
+    "MUSHROOM SOUP": 4500,
+    "STEAK": 2500,
 }
 
 # 엔딩 조건 (PRD 10단계): 요리 5종 각 100개 판매 + 보유 금액 기준
 ENDING_DISH_COUNT = 100
-ENDING_MONEY = 1000000
+ENDING_MONEY = 5000000
 
 # 요리별 누적 판매량 (엔딩 판정 + 결과 화면 통계)
 dish_sales = {name: 0 for name, _ in RECIPES}
