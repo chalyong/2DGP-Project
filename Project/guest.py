@@ -9,6 +9,7 @@ from pico2d import get_time, load_font, load_image
 import auto_npc
 import camera
 import game_state
+import goal_toast
 import shop
 import sfx
 import props
@@ -304,6 +305,10 @@ def _try_pay():
     game_state.stats["income"] += pay
     for dish in target["bills"]:
         game_state.dish_sales[dish] = game_state.dish_sales.get(dish, 0) + 1
+    if pay > 0:
+        goal_toast.notify_gold()
+    for dish in dict.fromkeys(target["bills"]):  # 중복 제거·순서 유지
+        goal_toast.notify_dish(dish)
     sfx.play("coins")  # 결제 매출 (수동 Space·자동 직원 공용)
     target["state"] = "EXITING"
     target["target"] = EXIT_DOOR

@@ -33,6 +33,7 @@ import ranch
 import buffet
 import auto_npc
 import guest
+import goal_toast
 import sfx
 from background import Background
 from props import (
@@ -434,6 +435,7 @@ def update():
     if pause_menu.open or clear_open:
         return
     update_world()
+    goal_toast.update()
     if game_state.ending_reached():
         _open_clear()
 
@@ -714,6 +716,8 @@ def render():
     else:
         clear_canvas()
     game_world.render()
+    if not pause_menu.open and not clear_open:
+        goal_toast.draw()  # 우측 하단 목표 토스트
     save_menu.draw()
     pause_menu.draw()
     if clear_open:

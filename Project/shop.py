@@ -13,6 +13,7 @@ import os
 
 import camera
 import game_state
+import goal_toast
 import auto_npc
 import auto_npc
 import sfx
@@ -790,6 +791,7 @@ class Shop:
         total = price * count
         game_state.money += total
         game_state.stats["income"] += total
+        goal_toast.notify_gold()
         self.message = f"SOLD {key.upper()} x{count}  +$ {total:,}"
         self.message_time = get_time()
         sfx.play("coins")  # 판매 매출
