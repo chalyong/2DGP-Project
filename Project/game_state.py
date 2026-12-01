@@ -240,7 +240,7 @@ HOE_LEVELS = ("STONE HOE", "IRON HOE", "GOLD HOE")
 # 비료 — 개당 총 성장 시간 -15초, 최대 5개 (→ 최대 -75초)
 FERTILIZER_MAX = 5
 FERTILIZER_REDUCE_SECONDS = 15
-GROWTH_STEPS = 3  # seed → sprout → growing → ready (각 STAGE_SECONDS, 총 60초)
+GROWTH_STEPS = 3  # seed → sprout → growing → ready (각 STAGE_SECONDS, 총 120초)
 
 # 동물 먹이 — 개당 재획득 쿨다운 -15초, 최대 5개 (→ 최대 -75초)
 ANIMAL_FEED_MAX = 5

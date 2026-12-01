@@ -33,7 +33,7 @@ ZONES = {
 SPRINKLER_CELL = 12  # 5x5 以묒븰 移?
 
 # ?깆옣쨌?ъ꽦???쒓컙 (媛쒕컻 以?寃곗젙媛? PRD 7??李몄“)
-STAGE_SECONDS = 20  # ?④퀎???쒓컙 -> ?⑥븮?먯꽌 ready源뚯? 60珥?
+STAGE_SECONDS = 40  # 성장 단계 → ready까지 120초
 REGROW_SECONDS = 120  # ?섑솗 ???ㅼ떆 ?깆옣?섍린源뚯? 2遺?
 READY_STAGE = 3
 
