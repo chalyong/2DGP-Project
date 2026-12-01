@@ -4,6 +4,8 @@
 # Keep the game runnable from the repo root, VSCode, or the Project folder.
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+import game_clock  # 일시정지 시계 — 게임 모듈 import보다 반드시 먼저 와야 한다
+
 from pico2d import clear_canvas, close_canvas, delay, get_events, load_music, open_canvas, update_canvas
 import pico2d.pico2d as _pico2d_core  # 렌더러·윈도우 전역이 보관된 서브모듈
 from sdl2 import (
@@ -63,6 +65,7 @@ from shop import (
 from inventory import Inventory
 from cook_menu import CookMenu
 from save_menu import SaveMenu
+from pause_menu import PauseMenu
 
 
 running = True
@@ -73,6 +76,7 @@ in_ranch = False
 in_buffet = False
 current_tunnel = None
 save_menu = SaveMenu()
+pause_menu = PauseMenu()
 
 ENTRANCES = (
     (486, "stone"),
@@ -130,7 +134,13 @@ def handle_events():
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
             if save_menu.open:
                 save_menu.close(player)
+            elif pause_menu.open:
+                pause_menu.resume(player)  # ESC 다시 누르기 → 재개
             else:
+                pause_menu.open_menu(player)
+        elif pause_menu.open:
+            # 일시정지 중에는 메뉴 입력만 처리 (종료 버튼만 게임 종료)
+            if pause_menu.handle_event(event, player) == "quit":
                 running = False
         elif save_menu.open:
             save_menu.handle_event(event, player)
@@ -572,6 +582,7 @@ def render_world():
         clear_canvas()
     game_world.render()
     save_menu.draw()
+    pause_menu.draw()
     update_canvas()
 
 
@@ -622,7 +633,8 @@ if __name__ == "__main__":
     try:
         while running:
             handle_events()
-            update_world()
+            if not pause_menu.open:  # 일시정지 중엔 게임 로직 업데이트 정지
+                update_world()
             render_world()
             delay(0.01)
     finally:
