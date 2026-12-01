@@ -378,6 +378,29 @@ def draw_item_icon(name, x, y, size=ICON_WIDTH, prefer_item=False):
     return True
 
 
+def _escalation_owned(name, kind, target):
+    """가격 에스컬레이션 기준 소유 수 (비료·먹이·장식·농부·광부)."""
+    if name == "FERTILIZER":
+        return game_state.farm_tools.count("FERTILIZER")
+    if name == "ANIMAL FEED":
+        return game_state.animal_feeds
+    if name == "DECOR":
+        return game_state.buffet_facilities.get("decor", 0)
+    if kind == "farmer":
+        return sum(game_state.npc_farmer_counts.values())
+    if kind == "miner":
+        return sum(game_state.miners.values())
+    return 0
+
+
+def effective_price(price, name, kind, target):
+    """에스컬레이션 적용 가격 — 소유 1개마다 +20% (100 → 120 → 144 ...)."""
+    owned = _escalation_owned(name, kind, target)
+    if owned <= 0:
+        return price
+    return int(price * (1.2 ** owned))
+
+
 class Shop:
     panel = None
     title_font = None
@@ -490,6 +513,7 @@ class Shop:
 
     def _buy(self, item):
         name, price, description, requirement, kind, target = item
+        price = effective_price(price, name, kind, target)  # 소유수마다 +20%
         if kind == "tool" and name in game_state.tools:
             self.message = "ALREADY OWNED"
             self.message_time = get_time()
@@ -629,6 +653,10 @@ class Shop:
                 self.message = "MAX POTS (10)"
                 self.message_time = get_time()
                 return
+            if target == "decor" and facilities.get("decor", 0) >= 10:
+                self.message = "MAX DECOR (10)"
+                self.message_time = get_time()
+                return
         if game_state.money < price:
             self.message = "NOT ENOUGH MONEY"
             self.message_time = get_time()
@@ -732,7 +760,8 @@ class Shop:
             y = 360 - index * 80
             draw_item_icon(name, 120, y)
             self.item_font.draw(165, y, name, (235, 235, 235))
-            self.item_font.draw(600, y, f"$ {price:,}", (255, 224, 120))
+            shown_price = effective_price(price, name, kind, target)
+            self.item_font.draw(600, y, f"$ {shown_price:,}", (255, 224, 120))
             if requirement:
                 ore, count = requirement
                 image = self.ore_images[ore]
