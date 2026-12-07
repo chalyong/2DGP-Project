@@ -1,21 +1,31 @@
 """HARVEST TABLE 실행 진입점.
 
-EXE로 실행할 때도 저장 파일이 EXE 옆에 저장되도록 경로를 잡는다.
+EXE 실행 시 에셋 경로와 세이브 경로를 다르게 처리한다.
+- 에셋: PyInstaller가 추출한 sys._MEIPASS (onefile은 임시 폴더, onedir은 _internal)
+- 세이브: EXE가 있는 폴더 (사용자 파일 — 임시 폴더에 두면 삭제됨)
 """
 import os
 import sys
 
 
-def _resolve_base_dir():
-    """실행 기준 디렉터리 — EXE 실행 시 EXE가 있는 폴더."""
+def _resolve_asset_dir():
+    """에셋 기준 디렉터리.
+
+    PyInstaller는 실행 시 데이터를 sys._MEIPASS로 추출한다.
+    onefile은 임시 폴더, onedir은 exe 옆 _internal 폴더가 된다.
+    프로젝트 모듈과 에셋이 같은 위치에 있어야 상대경로 로드가 가능하다.
+    """
     if getattr(sys, "frozen", False):
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass and os.path.isdir(meipass):
+            return meipass
         return os.path.dirname(os.path.abspath(sys.executable))
     return os.path.dirname(os.path.abspath(__file__))
 
 
 # pico2d resolves asset paths relative to the current working directory.
 # Keep the game runnable from the repo root, VSCode, or the Project folder.
-os.chdir(_resolve_base_dir())
+os.chdir(_resolve_asset_dir())
 
 import game_clock  # 일시정지 시계 — 게임 모듈 import보다 반드시 먼저 와야 한다
 
@@ -87,5 +97,16 @@ if __name__ == "__main__":
                 nxt = mode.next_mode
                 mode.next_mode = None
                 mode = nxt
+    except Exception as exc:  # 조용히 죽지 않도록 로그 남김
+        import traceback
+
+        detail = traceback.format_exc()
+        print(detail)
+        try:
+            with open("error.log", "w", encoding="utf-8") as log:
+                log.write(detail)
+        except OSError:
+            pass
+        raise
     finally:
         close_canvas()

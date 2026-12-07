@@ -3,6 +3,7 @@
 사용법:
     python build_exe.py            # 폴더 배포 (dist/HARVEST_TABLE/HARVEST_TABLE.exe)
     python build_exe.py --onefile  # 단일 파일 (dist/HARVEST_TABLE.exe)
+    python build_exe.py --console  # 콘솔 표시 (디버깅 — traceback 확인용)
 
 주의: 이 스크립트는 venv 안의 Python으로 실행해야 한다
       (venv\\Scripts\\python.exe build_exe.py)
@@ -47,7 +48,7 @@ def _sdl2_dll_dir():
     return os.path.join(os.path.dirname(sdl2dll.__file__), "dll")
 
 
-def build(onefile=False):
+def build(onefile=False, console=False):
     if not os.path.exists(ENTRY):
         print(f"entry not found: {ENTRY}")
         return 1
@@ -66,8 +67,16 @@ def build(onefile=False):
         BUILD_DIR,
         "--specpath",
         BUILD_DIR,
+    ]
+
+    if console:
+        # 디버깅용 — 콘솔에 traceback이 표시된다
+        args.append("--console")
+    else:
         # 창 모드(콘솔 없음) — 게임 배포용
-        "--windowed",
+        args.append("--windowed")
+
+    args += [
         # 숨겨진 임포트 — SDL2 서브모듈과 자동화 라이브러리
         "--hidden-import",
         "sdl2.sdlmixer",
@@ -150,4 +159,9 @@ if __name__ == "__main__":
     if "--clean" in args:
         clean()
         sys.exit(0)
-    sys.exit(build(onefile="--onefile" in args))
+    sys.exit(
+        build(
+            onefile="--onefile" in args,
+            console="--console" in args,
+        )
+    )
