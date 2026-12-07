@@ -1,8 +1,21 @@
+"""HARVEST TABLE 실행 진입점.
+
+EXE로 실행할 때도 저장 파일이 EXE 옆에 저장되도록 경로를 잡는다.
+"""
 import os
+import sys
+
+
+def _resolve_base_dir():
+    """실행 기준 디렉터리 — EXE 실행 시 EXE가 있는 폴더."""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
 
 # pico2d resolves asset paths relative to the current working directory.
 # Keep the game runnable from the repo root, VSCode, or the Project folder.
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(_resolve_base_dir())
 
 import game_clock  # 일시정지 시계 — 게임 모듈 import보다 반드시 먼저 와야 한다
 

@@ -321,9 +321,15 @@ def update_miner_income():
 # --- 저장/불러오기 (PRD 9단계 최소 구현 — 단축키 F5/F9, 메뉴 UI는 이후 이관) ---
 import json
 import os
+import sys
 import time
 
 SAVE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saves")
+if getattr(sys, "frozen", False):
+    # EXE 실행 시에는 EXE 옆 폴더에 저장 (Program Files 등 쓰기 불가 경로 대응)
+    SAVE_DIR = os.path.join(
+        os.path.dirname(os.path.abspath(sys.executable)), "saves"
+    )
 SAVE_VERSION = 1
 
 
