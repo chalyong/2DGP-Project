@@ -164,7 +164,7 @@ BUFFET_SHOP_PAGES = [
         (
             "DECOR",
             2000,
-            "decor +1 (tip & entry rate up)",
+            "decor +1 (entry & guests up)",
             ("gold", 3),
             "buffet_facility",
             "decor",
@@ -385,6 +385,10 @@ def draw_item_icon(name, x, y, size=ICON_WIDTH, prefer_item=False):
     return True
 
 
+# 가격 에스컬레이션 — 보유 1개마다 +20% (100 → 120 → 144 ...)
+ESCALATION_RATE = 0.20
+
+
 def _escalation_owned(name, kind, target):
     """가격 에스컬레이션 기준 소유 수 — 농부·광부 등은 종류별로 따로 센다."""
     if name == "FERTILIZER":
@@ -404,12 +408,19 @@ def _escalation_owned(name, kind, target):
     return 0
 
 
+def has_escalation(name, kind, target):
+    """보유할수록 가격이 오르는 품목인지 (상점 표기용)."""
+    if name in ("FERTILIZER", "ANIMAL FEED", "DECOR"):
+        return True
+    return kind in ("farmer", "miner", "manager", "breeder")
+
+
 def effective_price(price, name, kind, target):
-    """에스컬레이션 적용 가격 — 소유 1개마다 +50% (100 → 150 → 225 ...)."""
+    """에스컬레이션 적용 가격 — 소유 1개마다 +20% (100 → 120 → 144 ...)."""
     owned = _escalation_owned(name, kind, target)
     if owned <= 0:
         return price
-    return int(price * (1.2 ** owned))
+    return int(price * ((1 + ESCALATION_RATE) ** owned))
 
 
 def _row_limit(name, kind, target):
@@ -596,7 +607,7 @@ class Shop:
 
     def _buy(self, item):
         name, price, description, requirement, kind, target = item
-        price = effective_price(price, name, kind, target)  # 소유수마다 +50%
+        price = effective_price(price, name, kind, target)  # 소유수마다 +20%
         requirement = effective_requirement(
             requirement, name, kind, target
         )  # 시설 +10/개, NPC 티어 광물
@@ -847,7 +858,11 @@ class Shop:
             draw_item_icon(name, 120, y)
             self.item_font.draw(165, y, name, (235, 235, 235))
             shown_price = effective_price(price, name, kind, target)
-            self.item_font.draw(600, y, f"$ {shown_price:,}", (255, 224, 120))
+            price_text = f"$ {shown_price:,}"
+            if has_escalation(name, kind, target):
+                # 보유할수록 가격이 오르는 품목 — 증폭률을 가격 옆에 표시
+                price_text += f" +{int(ESCALATION_RATE * 100)}%"
+            self.item_font.draw(600, y, price_text, (255, 224, 120))
             requirement = effective_requirement(
                 requirement, name, kind, target
             )
