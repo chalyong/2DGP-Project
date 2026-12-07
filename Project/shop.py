@@ -257,8 +257,8 @@ ITEM_PAGES = (
         ("COAL TUNNEL PASS", 4000, "coal mine open", None, "pass", "coal"),  # 석탄 990원/분 기준
     ),
     (
-        ("IRON TUNNEL PASS", 13000, "iron mine open", None, "pass", "iron"),  # 철 1,980원/분 기준
-        ("GOLD TUNNEL PASS", 25000, "gold mine open", None, "pass", "gold"),  # 금 3,990원/분 기준
+        ("IRON TUNNEL PASS", 20000, "iron mine open", None, "pass", "iron"),  # 철 1,980원/분 기준
+        ("GOLD TUNNEL PASS", 50000, "gold mine open", None, "pass", "gold"),  # 금 3,990원/분 기준
     ),
 )
 
