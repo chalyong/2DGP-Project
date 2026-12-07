@@ -53,6 +53,9 @@ def build(onefile=False, console=False):
         print(f"entry not found: {ENTRY}")
         return 1
 
+    # 콘솔 빌드는 배포본을 덮어쓰지 않도록 별도 폴더로 输出
+    dist_path = os.path.join(DIST_DIR, "debug") if console else DIST_DIR
+
     args = [
         sys.executable,
         "-m",
@@ -62,7 +65,7 @@ def build(onefile=False, console=False):
         "--name",
         NAME,
         "--distpath",
-        DIST_DIR,
+        dist_path,
         "--workpath",
         BUILD_DIR,
         "--specpath",
@@ -135,9 +138,9 @@ def build(onefile=False, console=False):
         return result.returncode
 
     if onefile:
-        exe = os.path.join(DIST_DIR, f"{NAME}.exe")
+        exe = os.path.join(dist_path, f"{NAME}.exe")
     else:
-        exe = os.path.join(DIST_DIR, NAME, f"{NAME}.exe")
+        exe = os.path.join(dist_path, NAME, f"{NAME}.exe")
     if os.path.exists(exe):
         size = os.path.getsize(exe) / (1024 * 1024)
         print(f"OK -> {exe} ({size:.1f} MB)")
