@@ -104,13 +104,13 @@ RANCH_SELL_PAGES = (
 
 FARM_SHOP_PAGES = [
     (
-        ("STONE HOE", 1500, "wheat+2", ("stone", 10), "farm_tool", None),
-        ("IRON HOE", 3000, "wheat+3, potato+2", ("iron", 10), "farm_tool", None),
+        ("STONE HOE", 1500, "wheat+2", ("stone", 50), "farm_tool", None),
+        ("IRON HOE", 3000, "wheat+3, potato+2", ("iron", 50), "farm_tool", None),
         (
             "GOLD HOE",
             6000,
             "wheat+5, potato+3, strawberry+2",
-            ("gold", 10),
+            ("gold", 50),
             "farm_tool",
             None,
         ),
@@ -149,7 +149,7 @@ BUFFET_SHOP_PAGES = [
             "CHAIR",
             1000,
             "seat +1 (max 10)",
-            ("stone", 10),
+            ("stone", 50),
             "buffet_facility",
             "chair",
         ),
@@ -157,7 +157,7 @@ BUFFET_SHOP_PAGES = [
             "TABLE",
             3000,
             "table +1 (seats x2 per table)",
-            ("iron", 10),
+            ("iron", 50),
             "buffet_facility",
             "table",
         ),
@@ -175,7 +175,7 @@ BUFFET_SHOP_PAGES = [
             "DRINK DISPENSER",
             2000,
             "+10% extra meal chance (max 4)",
-            ("coal", 10),
+            ("coal", 50),
             "buffet_facility",
             "dispenser",
         ),
@@ -183,7 +183,7 @@ BUFFET_SHOP_PAGES = [
             "SMALL FLOWER",
             1500,
             "eat time -10% (max = tables)",
-            ("gold", 10),
+            ("gold", 50),
             "buffet_facility",
             "flower_small",
         ),
@@ -191,7 +191,7 @@ BUFFET_SHOP_PAGES = [
             "LARGE FLOWER",
             4000,
             "payment +20% (max 10)",
-            ("gold", 10),
+            ("gold", 50),
             "buffet_facility",
             "flower_large",
         ),
@@ -201,7 +201,7 @@ BUFFET_SHOP_PAGES = [
             "GREETER",
             5000,
             "auto admit every 60s",
-            ("stone", 10),
+            ("stone", 50),
             "buffet_staff",
             "greeter",
         ),
@@ -243,22 +243,22 @@ BUFFET_SHOP_PAGES = [
 ITEM_PAGES = (
     (
         ("WOOD PICKAXE", 1500, "stone+2", None, "tool", None),
-        ("STONE PICKAXE", 3000, "stone+3, coal+2", ("stone", 10), "tool", None),
-        ("IRON PICKAXE", 6000, "stone+5, coal+3, iron+2", ("coal", 10), "tool", None),
+        ("STONE PICKAXE", 3000, "stone+3, coal+2", ("stone", 50), "tool", None),
+        ("IRON PICKAXE", 6000, "stone+5, coal+3, iron+2", ("coal", 50), "tool", None),
     ),
     (
-        ("GOLD PICKAXE", 12000, "stone+10, coal+5, iron+3, gold+2", ("iron", 10), "tool", None),
+        ("GOLD PICKAXE", 12000, "stone+10, coal+5, iron+3, gold+2", ("iron", 50), "tool", None),
         ("STONE MINER", 5000, "stone miner+1", None, "miner", "stone"),
         ("COAL MINER", 10000, "coal miner+1", None, "miner", "coal"),
     ),
     (
         ("IRON MINER", 20000, "iron miner+1", None, "miner", "iron"),
         ("GOLD MINER", 40000, "gold miner+1", None, "miner", "gold"),
-        ("COAL TUNNEL PASS", 800, "coal mine open", None, "pass", "coal"),  # 석탄 990원/분 기준
+        ("COAL TUNNEL PASS", 4000, "coal mine open", None, "pass", "coal"),  # 석탄 990원/분 기준
     ),
     (
-        ("IRON TUNNEL PASS", 1300, "iron mine open", None, "pass", "iron"),  # 철 1,980원/분 기준
-        ("GOLD TUNNEL PASS", 2000, "gold mine open", None, "pass", "gold"),  # 금 3,990원/분 기준
+        ("IRON TUNNEL PASS", 13000, "iron mine open", None, "pass", "iron"),  # 철 1,980원/분 기준
+        ("GOLD TUNNEL PASS", 25000, "gold mine open", None, "pass", "gold"),  # 금 3,990원/분 기준
     ),
 )
 
@@ -455,7 +455,7 @@ def _npc_owned(kind, target):
     return 0
 
 
-# 뷔페 시설물별 요구 광물 — 소유 1개마다 +10 (기본 10)
+# 뷔페 시설물별 요구 광물 — 소유 1개마다 +50 (기본 50)
 FACILITY_ORES = {
     "chair": "stone",
     "table": "iron",
@@ -466,21 +466,21 @@ FACILITY_ORES = {
 
 
 def effective_requirement(requirement, name, kind, target):
-    """동적 자원 요구량 — 시설물은 소유수마다 +10, NPC는 3번째 구매부터 티어 광물.
+    """동적 자원 요구량 — 시설물은 소유수마다 +50, NPC는 3번째 구매부터 티어 광물.
 
-    NPC 티어: 1~2는 돈만, 3~4 석탄 아닌 돌10/30, 5~6 석탄10/30,
-    7~8 철10/30, 9~10 금10/30 (다음 티어 광물을 서서히 요구).
+    NPC 티어: 1~2는 돈만, 3~4는 돌 50/150, 5~6은 석탄 50/150,
+    7~8은 철 50/150, 9~10은 금 50/150 (다음 티어 광물을 서서히 요구).
     """
     if kind == "buffet_facility" and target in FACILITY_ORES:
         owned = game_state.buffet_facilities.get(target, 0)
-        return (FACILITY_ORES[target], 10 * (owned + 1))
+        return (FACILITY_ORES[target], 50 * (owned + 1))
     if kind in ("farmer", "miner", "manager", "breeder"):
         number = _npc_owned(kind, target) + 1
         if number <= 2:
             return None
         index = number - 3
         ore = ("stone", "coal", "iron", "gold")[min(index // 2, 3)]
-        return (ore, 10 if index % 2 == 0 else 30)
+        return (ore, 50 if index % 2 == 0 else 150)
     return requirement
 
 
