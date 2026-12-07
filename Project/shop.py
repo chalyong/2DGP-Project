@@ -408,13 +408,6 @@ def _escalation_owned(name, kind, target):
     return 0
 
 
-def has_escalation(name, kind, target):
-    """보유할수록 가격이 오르는 품목인지 (상점 표기용)."""
-    if name in ("FERTILIZER", "ANIMAL FEED", "DECOR"):
-        return True
-    return kind in ("farmer", "miner", "manager", "breeder")
-
-
 def effective_price(price, name, kind, target):
     """에스컬레이션 적용 가격 — 소유 1개마다 +20% (100 → 120 → 144 ...)."""
     owned = _escalation_owned(name, kind, target)
@@ -858,11 +851,7 @@ class Shop:
             draw_item_icon(name, 120, y)
             self.item_font.draw(165, y, name, (235, 235, 235))
             shown_price = effective_price(price, name, kind, target)
-            price_text = f"$ {shown_price:,}"
-            if has_escalation(name, kind, target):
-                # 보유할수록 가격이 오르는 품목 — 증폭률을 가격 옆에 표시
-                price_text += f" +{int(ESCALATION_RATE * 100)}%"
-            self.item_font.draw(600, y, price_text, (255, 224, 120))
+            self.item_font.draw(600, y, f"$ {shown_price:,}", (255, 224, 120))
             requirement = effective_requirement(
                 requirement, name, kind, target
             )
