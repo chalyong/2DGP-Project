@@ -774,6 +774,8 @@ class Shop:
         game_state.money -= price
         if kind == "tool":
             game_state.tools.append(name)
+            if name == "WOOD PICKAXE":
+                tutorial.check_goal("pickaxe")  # 튜토리얼 T4-2 (나무 곡괭이)
         elif kind == "miner":
             game_state.miners[target] += 1
         elif kind == "pass":

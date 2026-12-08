@@ -98,6 +98,8 @@ ENTRANCES = (
 )
 ENTRANCE_X = dict((ore_name, x) for x, ore_name in ENTRANCES)
 
+MINE_MERCHANT_X = 320  # 광산 구매 상인 위치 (튜토리얼 T4-1 방문 판정에도 사용)
+
 # purchased miners: fixed slots centered on the tunnel, x grows per purchase
 MINER_SLOT_SPACING = 60
 MINER_SLOT_CENTER_X = 800
@@ -435,6 +437,7 @@ def update_world():
     previous_position = (player.x, player.y)
     game_world.update()
     _check_tutorial_growth()
+    _check_tutorial_miner_shop()
     if in_farm and _sprinkler_blocked(player.x, player.y):
         player.x, player.y = previous_position
     if in_ranch and ranch.fence_blocked(player.x, player.y):
@@ -472,6 +475,17 @@ def _check_tutorial_growth():
         if farm.crop_stage(slot, now, stage_seconds) == farm.READY_STAGE:
             tutorial.check_goal("grow")
             return
+
+
+def _check_tutorial_miner_shop():
+    """튜토리얼 T4-1 (광산 상인 방문) — 상인 근처 도달 시 완료."""
+    goal_info = tutorial.current_goal()
+    if goal_info is None or goal_info[1] != "shop":
+        return
+    if not in_mine or in_tunnel:
+        return
+    if abs(player.x - MINE_MERCHANT_X) <= 120 and abs(player.y - 150) <= 120:
+        tutorial.check_goal("shop")
 
 
 def update():
@@ -546,7 +560,7 @@ def enter_mine():
             ),
             depth=1,
         )
-    merchant = MineMerchant(320, 150)
+    merchant = MineMerchant(MINE_MERCHANT_X, 150)
     sell_merchant = MineMerchant(240, 150)
     game_world.add_object(merchant, depth=1)
     game_world.add_object(sell_merchant, depth=1)
