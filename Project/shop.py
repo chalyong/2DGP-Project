@@ -242,7 +242,7 @@ BUFFET_SHOP_PAGES = [
 #                   입장권 0.5~0.8분 · 뷔페 시설/직원은 손님 수입 기준
 ITEM_PAGES = (
     (
-        ("WOOD PICKAXE", 1500, "stone+2", None, "tool", None),
+        ("WOOD PICKAXE", 500, "stone+2", None, "tool", None),
         ("STONE PICKAXE", 3000, "stone+3, coal+2", ("stone", 50), "tool", None),
         ("IRON PICKAXE", 6000, "stone+5, coal+3, iron+2", ("coal", 50), "tool", None),
     ),
@@ -460,7 +460,7 @@ def _npc_owned(kind, target):
     return 0
 
 
-# 뷔페 시설물별 요구 광물 — 소유 1개마다 +50 (기본 50)
+# 뷔페 시설물별 요구 광물 — 소유 1개마다 +20 (기본 20)
 FACILITY_ORES = {
     "chair": "stone",
     "table": "iron",
@@ -475,7 +475,7 @@ STAFF_UPGRADE_ORES = ("stone", "coal", "iron", "gold")
 
 
 def effective_requirement(requirement, name, kind, target):
-    """동적 자원 요구량 — 시설물은 소유수마다 +50, NPC는 3번째 구매부터 티어 광물.
+    """동적 자원 요구량 — 시설물은 소유수마다 +20, NPC는 3번째 구매부터 티어 광물.
 
     NPC 티어: 1~2는 돈만, 3~4는 돌 50/150, 5~6은 석탄 50/150,
     7~8은 철 50/150, 9~10은 금 50/150 (다음 티어 광물을 서서히 요구).
@@ -489,7 +489,7 @@ def effective_requirement(requirement, name, kind, target):
         return (ore, 50)
     if kind == "buffet_facility" and target in FACILITY_ORES:
         owned = game_state.buffet_facilities.get(target, 0)
-        return (FACILITY_ORES[target], 50 * (owned + 1))
+        return (FACILITY_ORES[target], 20 * (owned + 1))
     if kind in ("farmer", "miner", "manager", "breeder"):
         number = _npc_owned(kind, target) + 1
         if number <= 2:
