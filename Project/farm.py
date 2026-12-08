@@ -90,6 +90,9 @@ def crop_stage(slot, now, stage_seconds=None):
     """
     if stage_seconds is None:
         stage_seconds = STAGE_SECONDS
+    # 심기 시점의 성장 속도 고정 사용 — 이후 설정 변경(비료·튜토리얼)으로
+    # 진행도가 되돌아가거나 순간成熟하지 않도록 한다
+    stage_seconds = slot.get("stage_seconds", stage_seconds)
     planted = slot["planted_at"]
     harvested = slot["harvested_at"]
     if harvested is not None:

@@ -31,11 +31,15 @@ TUTORIAL_GROWTH_SECONDS = 10
 
 
 def is_growth_shortened():
-    """성장 시간 축소 적용 여부 — T2-2(성장 확인) 단계 진행 중일 때만 True."""
+    """성장 시간 축소 적용 여부 — 튜토리얼이 농장 단계(T2)인 동안 True.
+
+    심기(T2-1)부터 수확(T2-3)까지 계속 적용해야 심기 시점에 10초 속도가
+    심어진다. 농장 단계를 벗어나면(목장 T3부터) 원래 속도로 복귀한다.
+    """
     goal_info = current_goal()
     if goal_info is None:
         return False
-    return goal_info[1] == "grow"
+    return goal_info[0] == "farm"
 
 
 def current_goal():

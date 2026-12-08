@@ -303,6 +303,8 @@ def apply_farm_work(crop, kind, index, now):
         collected_items[crop] += yield_amount
         stats["crops_harvested"] += yield_amount
         slot["harvested_at"] = now
+        # 재성장은 새 작물이므로 현재 성장 속도를 적용한다
+        slot["stage_seconds"] = stage_seconds
         return True
     slot = crop_slots.get(key)
     if slot is not None and farm.crop_stage(slot, now, stage_seconds) is not None:
@@ -310,6 +312,9 @@ def apply_farm_work(crop, kind, index, now):
     crop_slots[key] = {
         "planted_at": now,
         "harvested_at": None,
+        # 심기 시점의 성장 속도 고정 — 이후 비료·튜토리얼 설정이 바뀌어도
+        # 진행도가 뒤집히거나 순간成熟하지 않는다 (튜토_PRD 3.4)
+        "stage_seconds": stage_seconds,
     }
     return True
 
@@ -387,7 +392,8 @@ def save_game(slot=1, name=""):
             [key[0], key[1],
              slot_data["planted_at"] - now,
              None if slot_data["harvested_at"] is None
-             else slot_data["harvested_at"] - now]
+             else slot_data["harvested_at"] - now,
+             slot_data.get("stage_seconds")]
             for key, slot_data in crop_slots.items()
         ],
         "miner_cycle_count": miner_cycle_count,
@@ -465,10 +471,14 @@ def load_game(slot=1):
         {k: now + v for k, v in state.get("animal_cooldowns", {}).items()}
     )
     crop_slots.clear()
-    for crop, index, planted, harvested in state["crop_slots"]:
+    for entry in state["crop_slots"]:
+        crop, index, planted, harvested = entry[:4]
+        # 구버전 저장(4원소)에는 심기 시점 속도가 없으므로 현재 설정으로 채운다
+        speed = entry[4] if len(entry) > 4 else None
         crop_slots[(crop, index)] = {
             "planted_at": now + planted,
             "harvested_at": None if harvested is None else now + harvested,
+            "stage_seconds": speed if speed else crop_stage_seconds(farm.STAGE_SECONDS),
         }
     miner_cycle_count = state.get("miner_cycle_count", 0)
     dish_sales.clear()
