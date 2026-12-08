@@ -2,6 +2,8 @@
 import camera
 import game_state
 from pico2d import get_time, load_font, load_image
+from ui_text import load_ui_font
+import ui_text
 
 TTL_SECONDS = 3.0
 MAX_LINES = 3
@@ -54,7 +56,7 @@ def draw():
         return
     global _font, _panel
     if _font is None:
-        _font = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+        _font = load_ui_font(16)
         _panel = load_image("assets/ui/pause_panel.png")
     height = LINE_HEIGHT * len(_lines) + PANEL_PAD * 2
     right = camera.SCREEN_WIDTH - 8
@@ -76,7 +78,7 @@ def draw():
             _font.draw(
                 left,
                 baseline,
-                f"GOLD  {gold:,}/{game_state.ENDING_MONEY:,}",
+                f"골드  {gold:,}/{game_state.ENDING_MONEY:,}",
                 color,
             )
         else:

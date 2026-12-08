@@ -8,6 +8,8 @@ import camera
 import game_state
 import sfx
 import tutorial
+from ui_text import load_ui_font
+import ui_text
 
 SIZE = 880
 EXIT = (440, 790)  # 중앙 상단
@@ -135,7 +137,7 @@ class RanchZone:
             )
             RanchZone.gate_image = load_image("assets/buildings/fence_gate.png")
         if RanchZone.font is None:
-            RanchZone.font = load_font(r"C:\Windows\Fonts\consolab.ttf", 14)
+            RanchZone.font = load_ui_font(14)
         for key, path in (
             ("idle", "assets/npc/ranch_manager_idle.png"),
             ("walk", "assets/npc/ranch_manager_walk.png"),
@@ -179,7 +181,7 @@ class RanchZone:
                 e for e in game_state.ranch_events if e[0] != self.animal
             ]
             _, resource, amount = mine[-1]
-            self.notification = f"{resource.upper()} * {amount}"
+            self.notification = f"{ui_text.display_name(resource)} * {amount}"
             self.notification_started = now
         if self.pending is None:
             return
@@ -200,7 +202,7 @@ class RanchZone:
             game_state.collected_items[resource] += amount
             game_state.stats["ranch_items"] += amount
             game_state.animal_cooldowns[self.animal] = now
-            note_parts.append(f"{resource.upper()} * {amount}")
+            note_parts.append(f"{ui_text.display_name(resource)} * {amount}")
             sfx.play(self.animal)  # 동물 소리 (달걀/우유/버섯 획득)
             if self.animal == "chicken":
                 tutorial.check_goal("collect")  # 튜토리얼 T3-1 (달걀 채집)
@@ -216,7 +218,7 @@ class RanchZone:
             for _ in range(kill):
                 auto_npc.remove_animal(self.animal)
             game_state.collected_items[meat] += kill
-            note_parts.append(f"{meat.upper()} * {kill}")
+            note_parts.append(f"{ui_text.display_name(meat)} * {kill}")
             if self.animal == "chicken":
                 tutorial.check_goal("hunt")  # 튜토리얼 T3-3 (사냥)
                 tutorial.restore_tutorial_chicken()

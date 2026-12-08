@@ -72,6 +72,8 @@ from inventory import Inventory
 from cook_menu import CookMenu
 from save_menu import SaveMenu
 from pause_menu import PauseMenu
+from ui_text import load_ui_font
+import ui_text
 
 
 quit = False  # True면 메인 루프 종료
@@ -181,8 +183,8 @@ def _ensure_clear_assets():
     global _clear_image, _clear_font, _clear_font_small
     if _clear_image is None:
         _clear_image = load_image("assets/ui/clear.png")
-        _clear_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 20)
-        _clear_font_small = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+        _clear_font = load_ui_font(20)
+        _clear_font_small = load_ui_font(16)
 
 
 def _clear_button_rect(box):
@@ -240,22 +242,24 @@ def _draw_clear():
         round(h * scale),
     )
     # 좌측 여백: 요리 판매량 (엔딩 달성 근거)
-    _clear_font.draw(20, 470, "DISH SALES", (30, 110, 60))
+    _clear_font.draw(20, 470, "요리 판매량", (30, 110, 60))
     y = 440
     for name, _groups in game_state.RECIPES:
         count = game_state.dish_sales.get(name, 0)
-        _clear_font_small.draw(24, y, f"{name}  {count}", (25, 25, 25))
+        _clear_font_small.draw(
+                24, y, f"{ui_text.display_name(name)}  {count}", (25, 25, 25)
+            )
         y -= 26
     # 우측 여백: 플레이 통계 (PRD 10단계)
     elapsed = max(0, get_time() - game_state.play_start_time)
     lines = (
-        ("PLAY TIME", f"{int(elapsed) // 60:02d}:{int(elapsed) % 60:02d}"),
-        ("MONEY", f"${game_state.money:,}"),
-        ("INCOME/MIN", f"${game_state.income_per_minute():,.0f}"),
-        ("ORE MINED", f"{game_state.stats['ore_mined']:,}"),
-        ("CROPS", f"{game_state.stats['crops_harvested']:,}"),
-        ("RANCH", f"{game_state.stats['ranch_items']:,}"),
-        ("STAFF", f"{game_state.staff_count()}"),
+        ("플레이 시간", f"{int(elapsed) // 60:02d}:{int(elapsed) % 60:02d}"),
+        ("소지금", f"${game_state.money:,}"),
+        ("분당 수입", f"${game_state.income_per_minute():,.0f}"),
+        ("채굴 광석", f"{game_state.stats['ore_mined']:,}"),
+        ("수확 작물", f"{game_state.stats['crops_harvested']:,}"),
+        ("목장 산출", f"{game_state.stats['ranch_items']:,}"),
+        ("고용 직원", f"{game_state.staff_count()}"),
     )
     y = 470
     for label, value in lines:
@@ -634,7 +638,7 @@ def enter_farm():
         game_world.add_object(FarmZone(crop, player), depth=1)
     game_world.add_object(player, depth=2)
     game_world.add_object(
-        Shop(player, merchant, pages=FARM_SHOP_PAGES, title="FARM SHOP"),
+        Shop(player, merchant, pages=FARM_SHOP_PAGES, title="농사 상점"),
         depth=8,
     )
     sell_merchant = FarmMerchant(*farm.SELL_MERCHANT)
@@ -645,7 +649,7 @@ def enter_farm():
             sell_merchant,
             mode="sell",
             sell_rows=FARM_SELL_PAGES,
-            title="FARM MARKET",
+            title="농사 시장",
         ),
         depth=8,
     )
@@ -690,7 +694,7 @@ def enter_ranch():
         )
     game_world.add_object(player, depth=2)
     game_world.add_object(
-        Shop(player, merchant, pages=RANCH_SHOP_PAGES, title="RANCH SHOP"),
+        Shop(player, merchant, pages=RANCH_SHOP_PAGES, title="목장 상점"),
         depth=8,
     )
     sell_merchant = RanchMerchant(*ranch.SELL_MERCHANT)
@@ -701,7 +705,7 @@ def enter_ranch():
             sell_merchant,
             mode="sell",
             sell_rows=RANCH_SELL_PAGES,
-            title="RANCH MARKET",
+            title="목장 시장",
         ),
         depth=8,
     )
@@ -745,7 +749,7 @@ def enter_buffet():
     game_world.add_object(guest.GuestLayer("interior"), depth=1)
     game_world.add_object(player, depth=2)
     game_world.add_object(
-        Shop(player, shopkeeper, pages=BUFFET_SHOP_PAGES, title="BUFFET SHOP"),
+        Shop(player, shopkeeper, pages=BUFFET_SHOP_PAGES, title="뷔페 상점"),
         depth=8,
     )
     game_world.add_object(CookMenu(player, chef), depth=8)

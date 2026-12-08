@@ -8,6 +8,8 @@ from sdl2 import SDL_KEYDOWN, SDLK_d, SDLK_f, SDLK_j, SDLK_k
 import game_state
 import shop
 import sfx
+from ui_text import load_ui_font
+import ui_text
 
 PANEL_CENTER_X = 400
 PANEL_WIDTH = 340
@@ -40,9 +42,7 @@ class RhythmGame:
             RhythmGame.panel = load_image("assets/ui/buffet_rhythm_panel.png")
             RhythmGame.hitline = load_image("assets/ui/buffet_rhythm_hitline.png")
             RhythmGame.frame = load_image("assets/ui/buffet_rhythm_frame.png")
-            RhythmGame.error_font = load_font(
-                r"C:\Windows\Fonts\consolab.ttf", 16
-            )
+            RhythmGame.error_font = load_ui_font(16)
         queue = []
         for name, quantity in requests:
             queue.extend([name] * quantity)
@@ -109,7 +109,7 @@ class RhythmGame:
                 self.good_count += 1
             self.awards[best["name"]] = self.awards.get(best["name"], 0) + award
             self.last_label = (
-                f"PERFECT +{award}" if award == 2 else f"GOOD +{award}"
+                f"퍼펙트 +{award}" if award == 2 else f"좋음 +{award}"
             )
             self.last_label_time = now
             return
@@ -135,15 +135,15 @@ class RhythmGame:
         sfx.play("rhythm_miss")  # MISS 발생 시만
         self.miss_count += 1
         self.combo = 0
-        self.last_label = "MISS"
+        self.last_label = "미스"
         self.last_label_time = now
 
     @property
     def summary(self):
         """종료 요약: 판정 집계와 최대 콤보."""
         return (
-            f"PERFECT {self.perfect_count} / GOOD {self.good_count} "
-            f"/ MISS {self.miss_count}   MAX COMBO {self.max_combo}"
+            f"퍼펙트 {self.perfect_count} / 좋음 {self.good_count} "
+            f"/ 미스 {self.miss_count}   최대 콤보 {self.max_combo}"
         )
 
     @property
@@ -232,9 +232,9 @@ class RhythmGame:
                 (200, 205, 215),
             )
         if self.last_label and now - self.last_label_time < 0.6:
-            if self.last_label == "MISS":
+            if self.last_label == "미스":
                 color = (255, 90, 90)
-            elif "PERFECT" in self.last_label:
+            elif "퍼펙트" in self.last_label:
                 color = (255, 224, 120)
             else:
                 color = (235, 235, 235)
@@ -243,7 +243,7 @@ class RhythmGame:
                 400 - int(len(text) * 4.5), hit_y + 70, text, color
             )
         if self.combo >= 2:
-            combo_text = f"COMBO x{self.combo}"
+            combo_text = f"콤보 x{self.combo}"
             RhythmGame.error_font.draw(
                 400 - int(len(combo_text) * 4.5),
                 hit_y + 95,
@@ -251,7 +251,7 @@ class RhythmGame:
                 (255, 224, 120),
             )
         stats = (
-            f"P {self.perfect_count}   G {self.good_count}   M {self.miss_count}"
+            f"퍼펙트 {self.perfect_count}   좋음 {self.good_count}   미스 {self.miss_count}"
         )
         RhythmGame.error_font.draw(
             400 - int(len(stats) * 4.5), 530, stats, (200, 205, 215)

@@ -13,6 +13,8 @@ import game_state
 import shop
 import sfx
 from rhythm import RhythmGame
+from ui_text import load_ui_font
+import ui_text
 
 TOAST_SECONDS = 3.0  # 요리 완료 월드 알림 표시 시간
 
@@ -43,13 +45,13 @@ class CookMenu:
         if CookMenu.panel is None:
             CookMenu.panel = load_image("assets/ui/shop_panel.png")
         if CookMenu.title_font is None:
-            CookMenu.title_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 28)
+            CookMenu.title_font = load_ui_font(28)
         if CookMenu.item_font is None:
-            CookMenu.item_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 20)
+            CookMenu.item_font = load_ui_font(20)
         if CookMenu.description_font is None:
-            CookMenu.description_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 14)
+            CookMenu.description_font = load_ui_font(14)
         if CookMenu.detail_font is None:
-            CookMenu.detail_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+            CookMenu.detail_font = load_ui_font(16)
 
     def handle_event(self, event):
         if self.rhythm is not None:
@@ -183,7 +185,7 @@ class CookMenu:
         if current:
             lines.append(current)
         for index, line in enumerate(lines[:2]):
-            text = f"COST  {line}" if index == 0 else line
+            text = f"재료 {line}" if index == 0 else line
             self.detail_font.draw(110, 166 - index * 16, text, (200, 205, 215))
 
     def _submit(self):
@@ -195,7 +197,7 @@ class CookMenu:
             if quantity > 0
         ]
         if not requests:
-            self.message = "SET QUANTITY FIRST"
+            self.message = "수량을 먼저 설정하세요"
             self.message_time = get_time()
             return
         cooked = []
@@ -210,8 +212,9 @@ class CookMenu:
             # 오류 상태 우선 표시 (PRD: 부족한 요리는 제작되지 않음)
             self.message = " / ".join(failed)
         else:
-            self.message = "REQUESTED " + ", ".join(
-                f"{name} x{quantity}" for name, quantity in cooked
+            self.message = "요청 " + ", ".join(
+                f"{ui_text.display_name(name)} x{quantity}"
+                for name, quantity in cooked
             )
         self.message_time = get_time()
         if cooked:
@@ -250,7 +253,7 @@ class CookMenu:
             f"{name} x{count}" for name, count in rhythm.awards.items()
         )
         self.toast_lines = [
-            f"COOKED {awards}" if awards else "NO DISHES",
+            f"완성 {awards}" if awards else "요리 없음",
             rhythm.summary,
         ]
         self.toast_time = get_time()
@@ -275,7 +278,7 @@ class CookMenu:
         self.title_font.draw(
             300,
             455,
-            f"COOKING  {self.page + 1}/{self._page_count()}",
+            f"요리 만들기  {self.page + 1}/{self._page_count()}",
             (255, 239, 177),
         )
 
@@ -286,9 +289,12 @@ class CookMenu:
         ):
             y = self.ROW_Y0 - index * self.ROW_SPACING
             shop.draw_item_icon(name, 120, y, prefer_item=True)
-            self.item_font.draw(165, y, name, (235, 235, 235))
+            self.item_font.draw(
+                165, y, ui_text.display_name(name), (235, 235, 235)
+            )
             ingredients = " + ".join(
-                "/".join(key.upper() for key in group) for group in groups
+                "/".join(ui_text.display_name(key) for key in group)
+                for group in groups
             )
             self.description_font.draw(165, y - 20, ingredients, (180, 190, 205))
             quantity = self.quantities.get(name, 0)
@@ -305,5 +311,5 @@ class CookMenu:
         self._draw_cost()
         total = sum(self.quantities.values())
         cook_color = (255, 224, 120) if total else (140, 150, 165)
-        self.item_font.draw(340, 128, f"[ COOK x{total} ]", cook_color)
-        self.detail_font.draw(110, 128, "SPACE: CLOSE", (180, 190, 205))
+        self.item_font.draw(340, 128, f"[ 요리 x{total} ]", cook_color)
+        self.detail_font.draw(110, 128, "SPACE: 닫기", (180, 190, 205))

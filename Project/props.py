@@ -4,6 +4,7 @@ from pico2d import get_time, load_font, load_image
 import buffet
 import camera
 import game_state
+from ui_text import load_ui_font
 
 # --- 원본 해상도 NPC 시트 렌더 -------------------------------------------------
 # 재생성된 시트는 다운샘플링하지 않은 원본 픽셀이다. 파일은 그대로 두고
@@ -287,9 +288,7 @@ class KitchenDishes:
 
     def __init__(self):
         if KitchenDishes.count_font is None:
-            KitchenDishes.count_font = load_font(
-                r"C:\Windows\Fonts\consolab.ttf", 16
-            )
+            KitchenDishes.count_font = load_ui_font(16)
 
     def update(self):
         pass

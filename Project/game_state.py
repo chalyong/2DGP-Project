@@ -2,6 +2,7 @@ from pico2d import get_time
 
 import farm
 import tutorial
+import ui_text
 
 
 money = 0
@@ -126,14 +127,14 @@ def can_supply(requests):
 def consume_ingredients(name, count=1):
     """요리 재료 count회분 소비. 전량 검증 후 소비만 하고 요리는 지급하지 않음."""
     if count <= 0:
-        return False, "INVALID COUNT"
+        return False, "잘못된 수량"
     for recipe_name, groups in RECIPES:
         if recipe_name != name:
             continue
         for group in groups:
             available = sum(collected_items.get(key, 0) for key in group)
             if available < count:
-                return False, f"NEED {group[0].upper()}"
+                return False, f"{ui_text.display_name(group[0])} 필요"
         for group in groups:
             remaining = count
             for key in group:
@@ -142,8 +143,8 @@ def consume_ingredients(name, count=1):
                 remaining -= take
                 if remaining == 0:
                     break
-        return True, f"CONSUMED {name} x{count}"
-    return False, "UNKNOWN RECIPE"
+        return True, f"{ui_text.display_name(name)} x{count} 소비"
+    return False, "알 수 없는 레시피"
 
 
 def award_dish(name, count=1):
@@ -351,7 +352,7 @@ def _slot_path(slot):
 def save_game(slot=1, name=""):
     """현재 상태를 JSON 슬롯에 저장. (성공, 메시지) 반환."""
     if not 1 <= slot <= 5:
-        return False, "SLOT ERROR"
+        return False, "슬롯 오류"
     now = get_time()
     state = {
         "version": SAVE_VERSION,
@@ -395,25 +396,25 @@ def save_game(slot=1, name=""):
         with open(_slot_path(slot), "w", encoding="utf-8") as f:
             json.dump(state, f, ensure_ascii=False, indent=2)
     except OSError:
-        return False, "SAVE FAILED"
-    return True, f"SAVED SLOT {slot}"
+        return False, "저장 실패"
+    return True, f"슬롯 {slot} 저장 완료"
 
 
 def load_game(slot=1):
     """슬롯을 불러와 상태 복원. 실패 시 상태를 건드리지 않음. (성공, 메시지) 반환."""
     path = _slot_path(slot)
     if not os.path.exists(path):
-        return False, f"NO SAVE SLOT {slot}"
+        return False, f"슬롯 {slot} 없음"
     try:
         with open(path, encoding="utf-8") as f:
             state = json.load(f)
     except (json.JSONDecodeError, OSError):
-        return False, "SAVE DATA CORRUPT"
+        return False, "저장 데이터 손상"
     if not isinstance(state, dict) or state.get("version") != SAVE_VERSION:
-        return False, "SAVE VERSION MISMATCH"
+        return False, "저장 버전 불일치"
     required = ("money", "collected_items", "tools", "animal_counts", "crop_slots")
     if any(key not in state for key in required):
-        return False, "SAVE DATA INVALID"
+        return False, "저장 데이터 없음"
 
     global money, play_start_time, hunting_knives, miner_cycle_count
     global _miner_cycle_last, animal_feeds
@@ -477,7 +478,7 @@ def load_game(slot=1):
         stats.setdefault(key, 0)
     # 타이틀 체류 후 로드 시 수동 소급 방지 — 경과 시간만큼은 지급하지 않는다
     _miner_cycle_last = get_time()
-    return True, f"LOADED SLOT {slot}"
+    return True, f"슬롯 {slot} 불러오기"
 
 
 def list_saves():
@@ -490,7 +491,7 @@ def list_saves():
             try:
                 with open(path, encoding="utf-8") as f:
                     data = json.load(f)
-                name = data.get("name") or "( unnamed )" if isinstance(data, dict) else None
+                name = data.get("name") or "이름 없음" if isinstance(data, dict) else None
             except (json.JSONDecodeError, OSError):
                 name = "(CORRUPT)"
         result.append((slot, name))
@@ -501,12 +502,12 @@ def delete_save(slot):
     """슬롯 삭제. (성공, 메시지) 반환."""
     path = _slot_path(slot)
     if not os.path.exists(path):
-        return False, f"NO SAVE SLOT {slot}"
+        return False, f"슬롯 {slot} 없음"
     try:
         os.remove(path)
     except OSError:
-        return False, "DELETE FAILED"
-    return True, f"DELETED SLOT {slot}"
+        return False, "삭제 실패"
+    return True, f"슬롯 {slot} 삭제"
 
 
 def save_previews():
@@ -525,7 +526,7 @@ def save_previews():
         if not isinstance(data, dict):
             continue
         result[slot] = {
-            "name": data.get("name") or "( unnamed )",
+            "name": data.get("name") or "이름 없음",
             "saved_at": data.get("saved_at"),
             "play_elapsed": data.get("play_elapsed"),
         }

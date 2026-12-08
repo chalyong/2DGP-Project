@@ -4,6 +4,8 @@ from sdl2 import SDL_KEYDOWN, SDLK_SPACE
 import camera
 import game_state
 import tutorial
+from ui_text import load_ui_font
+import ui_text
 
 
 class TunnelOre:
@@ -20,7 +22,7 @@ class TunnelOre:
         self.notification_y = 0
         self.image = load_image(image_path)
         if TunnelOre.font is None:
-            TunnelOre.font = load_font(r"C:\Windows\Fonts\consolab.ttf", 20)
+            TunnelOre.font = load_ui_font(20)
 
     def handle_event(self, event):
         if (
@@ -35,7 +37,7 @@ class TunnelOre:
             if self.item_name == "stone":
                 tutorial.check_goal("dig")  # 튜토리얼 T4-3 (돌 채집)
             self.player.start_mining()  # 곡괭이 소리는 start_mining이 스프라이트와 함께 관리
-            self.notification = f"{self.item_name.upper()} * {amount}"
+            self.notification = f"{ui_text.display_name(self.item_name)} * {amount}"
             self.notification_started = get_time()
             self.notification_x = self.player.x - 45
             self.notification_y = self.player.y + 55

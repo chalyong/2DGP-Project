@@ -153,5 +153,5 @@ def draw_panel():
         right - PANEL_WIDTH / 2, top - PANEL_HEIGHT / 2, PANEL_WIDTH, PANEL_HEIGHT
     )
     left = right - PANEL_WIDTH + 12
-    _font.draw(left, top - 22, f"TUTORIAL {current_step}/{len(STEP_LIST)}", (40, 90, 150))
+    _font.draw(left, top - 22, f"튜토리얼 {current_step}/{len(STEP_LIST)}", (40, 90, 150))
     _font.draw(left, top - 44, _clip(text), (25, 25, 25))

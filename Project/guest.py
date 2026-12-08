@@ -14,6 +14,8 @@ import shop
 import sfx
 import props
 from props import DiningFurniture
+from ui_text import load_ui_font
+import ui_text
 
 # --- 상수 (손님_PRD 4. 데이터 구조) ---
 EXT_MAX = 5  # 기본 맵 외곽 최대 인원
@@ -46,8 +48,8 @@ STAFF_IMAGES = {
 }
 # 머리 위 역할 라벨: 입장(ADMIT)은 빨강, 결제(PAY)는 파랑
 STAFF_LABELS = {
-    "greeter": ("ADMIT", (240, 96, 76)),
-    "cashier": ("PAY", (96, 132, 222)),
+    "greeter": ("입장", (240, 96, 76)),
+    "cashier": ("결제", (96, 132, 222)),
 }
 STAFF_FRAME_SECONDS = 0.25
 # 손님/직원 렌더는 props.draw_character_frame이 원본 시트를 화면 크기로 축소해 그린다
@@ -527,9 +529,7 @@ class GuestLayer:
     def __init__(self, scene):
         self.scene = scene
         if GuestLayer.font is None:
-            GuestLayer.font = load_font(
-                r"C:\Windows\Fonts\consolab.ttf", 14
-            )
+            GuestLayer.font = load_ui_font(14)
 
     def update(self):
         pass
@@ -611,7 +611,7 @@ class GuestLayer:
             GuestLayer.font.draw(
                 int(x - camera.x) - 16,
                 int(y - camera.y) + 48,
-                "SPACE",
+                "스페이스",
                 (255, 224, 120),
             )
         if any(g["state"] == "PAY_READY" for g in guests):
@@ -619,6 +619,6 @@ class GuestLayer:
             GuestLayer.font.draw(
                 int(x - camera.x) - 16,
                 int(y - camera.y) + 48,
-                "SPACE",
+                "스페이스",
                 (255, 224, 120),
             )

@@ -11,6 +11,8 @@ import game_state
 import ranch
 import sfx
 from player import WALK_SPEED_PIXELS_PER_SECOND
+from ui_text import load_ui_font
+import ui_text
 
 # 동물 소리는 목장 씬에 있을 때만 재생한다 (main의 enter_ranch/reset_world가 갱신)
 in_ranch = False
@@ -57,7 +59,7 @@ class Miner:
         if Miner.image is None:
             Miner.image = load_image("assets/npc/mine_miner_mining.png")
         if Miner.font is None:
-            Miner.font = load_font(r"C:\Windows\Fonts\consolab.ttf", 10)
+            Miner.font = load_ui_font(10)
         self.image = Miner.image
 
     def update(self):
@@ -70,7 +72,7 @@ class Miner:
             self.frame_timer -= FRAME_DURATION
         if game_state.miner_cycle_count != self.last_cycle:
             self.last_cycle = game_state.miner_cycle_count
-            self.notification = f"{self.ore_name.upper()} * 1"
+            self.notification = f"{ui_text.display_name(self.ore_name)} * 1"
             self.notification_started = current_time
 
     def draw(self):

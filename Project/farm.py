@@ -8,6 +8,8 @@ import auto_npc
 import game_state
 import sfx
 import tutorial
+from ui_text import load_ui_font
+import ui_text
 
 
 FARMER_FRAME_DURATION = 0.15
@@ -118,7 +120,7 @@ class FarmZone:
             FarmZone.locked_image = load_image("assets/farm_tile/locked_plow.png")
             FarmZone.sprinkler_image = load_image("assets/farm_tile/sprinkler.png")
         if FarmZone.font is None:
-            FarmZone.font = load_font(r"C:\Windows\Fonts\consolab.ttf", 14)
+            FarmZone.font = load_ui_font(14)
         if FarmZone.farmer_idle is None:
             FarmZone.farmer_idle = load_image("assets/npc/farmer_idle.png")
             FarmZone.farmer_walk = load_image("assets/npc/farmer_walk_right.png")
@@ -176,7 +178,7 @@ class FarmZone:
         amount = game_state.harvest_yield(self.crop)
         applied = game_state.apply_farm_work(self.crop, kind, index, now)
         if applied and kind == "harvest":
-            self.notification = f"{self.crop.upper()} * {amount}"
+            self.notification = f"{ui_text.display_name(self.crop)} * {amount}"
             self.notification_started = now
         if applied and kind == "plant":
             tutorial.check_goal("plant")  # 튜토리얼 T2-1 (심기)

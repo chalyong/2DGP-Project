@@ -6,6 +6,8 @@ import camera
 import game_clock
 import game_state
 import shop
+from ui_text import load_ui_font
+import ui_text
 
 
 class PauseMenu:
@@ -30,8 +32,8 @@ class PauseMenu:
         if PauseMenu.panel is None:
             PauseMenu.panel = load_image("assets/ui/pause_panel.png")
             PauseMenu.buttons = load_image("assets/ui/pause_buttons.png")
-            PauseMenu.title_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 20)
-            PauseMenu.item_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+            PauseMenu.title_font = load_ui_font(20)
+            PauseMenu.item_font = load_ui_font(16)
 
     # --- lifecycle ---
 
@@ -88,9 +90,9 @@ class PauseMenu:
         self.panel.draw(cx, cy, pw, ph)
         left = cx - pw // 2 + 12
         top = cy + ph // 2
-        self.title_font.draw(left, top - 34, "ENDING GOAL", (30, 110, 60))
+        self.title_font.draw(left, top - 34, "엔딩 목표", (30, 110, 60))
         # 골드: 현재 / 목표
-        self.item_font.draw(left, top - 66, "GOLD", (90, 90, 95))
+        self.item_font.draw(left, top - 66, "골드", (90, 90, 95))
         gold = game_state.money
         gold_color = (30, 120, 55) if gold >= game_state.ENDING_MONEY else (35, 35, 40)
         self.item_font.draw(

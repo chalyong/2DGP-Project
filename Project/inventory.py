@@ -10,6 +10,8 @@ import camera
 import game_state
 import shop
 import sfx
+from ui_text import load_ui_font
+import ui_text
 
 
 class Inventory:
@@ -20,7 +22,7 @@ class Inventory:
     detail_font = None
     description_font = None
 
-    TABS = ("ASSETS", "COLLECTIBLES", "TOOLS", "PASSES")
+    TABS = ("소유", "수집", "도구", "패스")
     TAB_START = 76
     TAB_WIDTH = 128
     ITEMS_PER_PAGE = 3
@@ -40,15 +42,15 @@ class Inventory:
         if Inventory.panel is None:
             Inventory.panel = load_image("assets/ui/shop_panel.png")
         if Inventory.title_font is None:
-            Inventory.title_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 28)
+            Inventory.title_font = load_ui_font(28)
         if Inventory.tab_font is None:
-            Inventory.tab_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+            Inventory.tab_font = load_ui_font(16)
         if Inventory.item_font is None:
-            Inventory.item_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 20)
+            Inventory.item_font = load_ui_font(20)
         if Inventory.detail_font is None:
-            Inventory.detail_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+            Inventory.detail_font = load_ui_font(16)
         if Inventory.description_font is None:
-            Inventory.description_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 14)
+            Inventory.description_font = load_ui_font(14)
 
     def handle_event(self, event):
         if event.type == SDL_KEYDOWN and event.key == SDLK_e:
@@ -120,7 +122,7 @@ class Inventory:
 
         self.page = min(self.page, self._page_count() - 1)
         self.panel.draw_to_origin(40, 100)
-        self.title_font.draw(300, 455, "INVENTORY", (255, 239, 177))
+        self.title_font.draw(300, 455, "인벤토리", (255, 239, 177))
 
         for index, name in enumerate(self.TABS):
             left = self.TAB_START + index * self.TAB_WIDTH
@@ -139,7 +141,7 @@ class Inventory:
         if self.message and get_time() - self.message_time < 1.5:
             self.item_font.draw(300, 170, self.message, (255, 150, 120))
 
-        self.detail_font.draw(300, 130, "E: CLOSE", (180, 190, 205))
+        self.detail_font.draw(300, 130, "E: 닫기", (180, 190, 205))
         if self.tab != 0 and self._page_count() > 1:
             self.detail_font.draw(
                 640,
@@ -154,26 +156,28 @@ class Inventory:
         self.item_font.draw(
             110,
             self.ROW_Y0,
-            f"MONEY   $ {game_state.money:,}",
+            f"소지금   $ {game_state.money:,}",
             (235, 235, 235),
         )
         self.item_font.draw(
             110,
             self.ROW_Y0 - self.ROW_SPACING,
-            f"PLAY TIME   {minutes:02d}:{seconds:02d}",
+            f"플레이 시간   {minutes:02d}:{seconds:02d}",
             (235, 235, 235),
         )
 
     def _draw_items(self, items):
         all_items = list(items.items())
         if not all_items:
-            self.detail_font.draw(285, 290, "EMPTY", (180, 190, 205))
+            self.detail_font.draw(285, 290, "없음", (180, 190, 205))
             return
 
         for index, (name, count) in enumerate(self._page_slice(all_items)):
             y = self.ROW_Y0 - index * self.ROW_SPACING
             shop.draw_item_icon(name, 120, y, prefer_item=True)
-            self.item_font.draw(165, y - 6, name.upper(), (235, 235, 235))
+            self.item_font.draw(
+                165, y - 6, ui_text.display_name(name), (235, 235, 235)
+            )
             self.item_font.draw(
                 self.PRICE_X,
                 y - 6,
@@ -185,13 +189,13 @@ class Inventory:
         # 광산 도구(곡괭이) + 농사지 도구(낫 곡괭이·비료)
         tools = self._tool_list()
         if not tools:
-            self.detail_font.draw(275, 290, "NO TOOLS", (180, 190, 205))
+            self.detail_font.draw(275, 290, "보유 도구 없음", (180, 190, 205))
             return
 
         for index, tool in enumerate(self._page_slice(tools)):
             y = self.ROW_Y0 - index * self.ROW_SPACING
             shop.draw_item_icon(tool, 120, y)
-            self.item_font.draw(165, y, tool, (235, 235, 235))
+            self.item_font.draw(165, y, ui_text.display_name(tool), (235, 235, 235))
             if tool == "HUNTING KNIFE":
                 self.item_font.draw(
                     self.PRICE_X,
@@ -202,15 +206,18 @@ class Inventory:
             description = shop.ITEM_DESCRIPTIONS.get(tool, "")
             if description:
                 self.description_font.draw(
-                    165, y - 20, description, (180, 190, 205)
+                    165,
+                    y - 20,
+                    ui_text.translate_description(description),
+                    (180, 190, 205),
                 )
 
     def _draw_passes(self):
         if not game_state.passes:
-            self.detail_font.draw(280, 290, "NO PASSES", (180, 190, 205))
+            self.detail_font.draw(280, 290, "보유 패스 없음", (180, 190, 205))
             return
 
         for index, name in enumerate(self._page_slice(game_state.passes)):
             y = self.ROW_Y0 - index * self.ROW_SPACING
             shop.draw_item_icon(name, 120, y)
-            self.item_font.draw(165, y, name, (235, 235, 235))
+            self.item_font.draw(165, y, ui_text.display_name(name), (235, 235, 235))

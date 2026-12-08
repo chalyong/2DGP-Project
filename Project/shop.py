@@ -19,6 +19,8 @@ import auto_npc
 import sfx
 import tutorial
 from props import DiningFurniture
+from ui_text import load_ui_font
+import ui_text
 
 
 MAX_MINERS_PER_ZONE = 10
@@ -517,7 +519,7 @@ class Shop:
         self.sell_rows = (
             list(sell_rows) if sell_rows is not None else list(DEFAULT_ORE_SELL_ROWS)
         )
-        self.title = title or ("ORE MARKET" if mode == "sell" else "MINING SHOP")
+        self.title = title or ("광산 시장" if mode == "sell" else "광산 상점")
         self.open = False
         self.page = 0
         self.page_change_time = -0.2
@@ -527,11 +529,11 @@ class Shop:
         if Shop.panel is None:
             Shop.panel = load_image("assets/ui/shop_panel.png")
         if Shop.title_font is None:
-            Shop.title_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 28)
+            Shop.title_font = load_ui_font(28)
         if Shop.item_font is None:
-            Shop.item_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 18)
+            Shop.item_font = load_ui_font(18)
         if Shop.description_font is None:
-            Shop.description_font = load_font(r"C:\Windows\Fonts\consolab.ttf", 14)
+            Shop.description_font = load_ui_font(14)
         if not Shop.ore_images:
             for name in ("stone", "coal", "iron", "gold"):
                 Shop.ore_images[name] = load_image(
@@ -618,25 +620,28 @@ class Shop:
             requirement, name, kind, target
         )  # 시설 +10/개, NPC 티어 광물
         if kind == "tool" and name in game_state.tools:
-            self.message = "ALREADY OWNED"
+            self.message = "이미 보유 중"
             self.message_time = get_time()
             return
         if kind == "miner" and not game_state.open_tunnels[target]:
-            self.message = f"OPEN {target.upper()} TUNNEL FIRST"
+            self.message = ui_text.translate_dynamic(
+                "OPEN {0} TUNNEL FIRST", ui_text.display_name(target)
+            )
             self.message_time = get_time()
             return
         if (
             kind == "miner"
             and game_state.miners[target] >= MAX_MINERS_PER_ZONE
         ):
-            self.message = (
-                f"{target.upper()} MINER LIMIT "
-                f"({MAX_MINERS_PER_ZONE})"
+            self.message = ui_text.translate_dynamic(
+                "{0} MINER LIMIT ({1})",
+                ui_text.display_name(target),
+                MAX_MINERS_PER_ZONE,
             )
             self.message_time = get_time()
             return
         if kind == "pass" and game_state.open_tunnels[target]:
-            self.message = "ALREADY OPEN"
+            self.message = "이미 열림"
             self.message_time = get_time()
             return
         if kind == "farm_tool":
@@ -646,11 +651,11 @@ class Shop:
                     game_state.farm_tools.count("FERTILIZER")
                     >= game_state.FERTILIZER_MAX
                 ):
-                    self.message = "MAX FERTILIZER (5)"
+                    self.message = "비료 최대 (5)"
                     self.message_time = get_time()
                     return
             elif name in game_state.farm_tools:
-                self.message = "ALREADY OWNED"
+                self.message = "이미 보유 중"
                 self.message_time = get_time()
                 return
             if name in game_state.HOE_LEVELS:
@@ -658,66 +663,84 @@ class Shop:
                 if position > 0:
                     required = game_state.HOE_LEVELS[position - 1]
                     if required not in game_state.farm_tools:
-                        self.message = f"BUY {required} FIRST"
+                        self.message = ui_text.translate_dynamic(
+                "BUY {0} FIRST", ui_text.display_name(required)
+            )
                         self.message_time = get_time()
                         return
         if kind == "farm_unlock":
             if game_state.farm_unlocked[target]:
-                self.message = "ALREADY OPEN"
+                self.message = "이미 열림"
                 self.message_time = get_time()
                 return
             if target == "strawberry" and not game_state.farm_unlocked["potato"]:
-                self.message = "UNLOCK POTATO FIRST"
+                self.message = "감자를 먼저 해금하세요"
                 self.message_time = get_time()
                 return
         if kind == "farmer":
             if not game_state.farm_unlocked[target]:
-                self.message = f"UNLOCK {target.upper()} ZONE FIRST"
+                self.message = ui_text.translate_dynamic(
+                "UNLOCK {0} ZONE FIRST", ui_text.display_name(target)
+            )
                 self.message_time = get_time()
                 return
             if auto_npc.at_limit(target):
-                self.message = (
-                    f"{target.upper()} FARMER LIMIT ({auto_npc.MAX_PER_ZONE})"
+                self.message = ui_text.translate_dynamic(
+                    "{0} FARMER LIMIT ({1})",
+                    ui_text.display_name(target),
+                    auto_npc.MAX_PER_ZONE,
                 )
                 self.message_time = get_time()
                 return
         if kind == "ranch_animal":
             if game_state.animal_counts[target] >= MAX_ANIMALS_PER_ZONE:
-                self.message = f"{target.upper()} LIMIT ({MAX_ANIMALS_PER_ZONE})"
+                self.message = ui_text.translate_dynamic(
+                    "{0} LIMIT ({1})",
+                    ui_text.display_name(target),
+                    MAX_ANIMALS_PER_ZONE,
+                )
                 self.message_time = get_time()
                 return
         if kind == "manager":
             if auto_npc.at_manager_limit(target):
-                self.message = (
-                    f"{target.upper()} MANAGER LIMIT ({auto_npc.MAX_MANAGERS})"
+                self.message = ui_text.translate_dynamic(
+                    "{0} MANAGER LIMIT ({1})",
+                    ui_text.display_name(target),
+                    auto_npc.MAX_MANAGERS,
                 )
                 self.message_time = get_time()
                 return
         if kind == "breeder":
             if game_state.breeders.get(target):
-                self.message = f"{target.upper()} BREEDER LIMIT (1)"
+                self.message = ui_text.translate_dynamic(
+                    "{0} BREEDER LIMIT ({1})",
+                    ui_text.display_name(target),
+                    1,
+                )
                 self.message_time = get_time()
                 return
         if kind == "buffet_staff":
             if game_state.buffet_staff.get(target):
-                self.message = f"{target.upper()} LIMIT (1)"
+                self.message = ui_text.translate_dynamic(
+                    "{0} LIMIT ({1})", ui_text.display_name(target), 1
+                )
                 self.message_time = get_time()
                 return
         if kind == "buffet_staff_upgrade":
             if not game_state.buffet_staff.get(target):
-                self.message = "HIRE STAFF FIRST"
+                self.message = "먼저 직원을 고용하세요"
                 self.message_time = get_time()
                 return
             if (
                 game_state.buffet_staff.get(f"{target}_level", 0)
                 >= game_state.STAFF_MAX_LEVEL
             ):
-                self.message = "MAX LEVEL"
+                self.message = "최대 레벨"
                 self.message_time = get_time()
                 return
         if kind == "animal_feed":
             if game_state.animal_feeds >= game_state.ANIMAL_FEED_MAX:
-                self.message = "MAX FEED (5)"
+                self.message = "먹이 최대 (5)"
                 self.message_time = get_time()
                 return
         if kind == "buffet_facility":
@@ -725,49 +748,57 @@ class Shop:
             chairs = game_state.buffet_facilities["chair"]
             tables = game_state.buffet_facilities["table"]
             if target == "table" and tables >= DiningFurniture.MAX_TABLES:
-                self.message = f"MAX TABLES ({DiningFurniture.MAX_TABLES})"
+                self.message = ui_text.translate_dynamic(
+                    "MAX TABLES ({0})", DiningFurniture.MAX_TABLES
+                )
                 self.message_time = get_time()
                 return
             if target == "chair" and chairs >= DiningFurniture.MAX_CHAIRS:
-                self.message = f"MAX CHAIRS ({DiningFurniture.MAX_CHAIRS})"
+                self.message = ui_text.translate_dynamic(
+                    "MAX CHAIRS ({0})", DiningFurniture.MAX_CHAIRS
+                )
                 self.message_time = get_time()
                 return
             if target == "table" and chairs < tables * 2:
-                self.message = "BUY 2 MORE CHAIRS FIRST"
+                self.message = "의자를 2개 더 먼저 구매하세요"
                 self.message_time = get_time()
                 return
             if target == "chair" and chairs >= tables * 2:
-                self.message = "BUY TABLE FIRST"
+                self.message = "식탁을 먼저 구매하세요"
                 self.message_time = get_time()
                 return
             facilities = game_state.buffet_facilities
             if target == "dispenser" and facilities.get("dispenser", 0) >= 4:
-                self.message = "MAX DISPENSERS (4)"
+                self.message = "음료 디스펜서 최대 (4)"
                 self.message_time = get_time()
                 return
             if (
                 target == "flower_small"
                 and facilities.get("flower_small", 0) >= tables
             ):
-                self.message = "MAX FLOWERS (TABLES)"
+                self.message = "작은 꽃화분 최대 (식탁 수)"
                 self.message_time = get_time()
                 return
             if target == "flower_large" and facilities.get("flower_large", 0) >= 10:
-                self.message = "MAX POTS (10)"
+                self.message = "큰 꽃화분 최대 (10)"
                 self.message_time = get_time()
                 return
             if target == "decor" and facilities.get("decor", 0) >= game_state.DECOR_MAX:
-                self.message = f"MAX DECOR ({game_state.DECOR_MAX})"
+                self.message = ui_text.translate_dynamic(
+                    "MAX DECOR ({0})", game_state.DECOR_MAX
+                )
                 self.message_time = get_time()
                 return
         if game_state.money < price:
-            self.message = "NOT ENOUGH MONEY"
+            self.message = "돈이 부족합니다"
             self.message_time = get_time()
             return
         if requirement:
             ore, count = requirement
             if game_state.collected_items[ore] < count:
-                self.message = f"NEED {ore.upper()} x{count}"
+                self.message = ui_text.translate_dynamic(
+                    "NEED {0} x{1}", ui_text.display_name(ore), count
+                )
                 self.message_time = get_time()
                 return
             game_state.collected_items[ore] -= count
@@ -808,7 +839,9 @@ class Shop:
             game_state.buffet_staff[target] = 1
         elif kind == "buffet_staff_upgrade":
             game_state.buffet_staff[f"{target}_level"] += 1
-        self.message = f"PURCHASED {name}"
+        self.message = ui_text.translate_dynamic(
+            "PURCHASED {0}", ui_text.display_name(name)
+        )
         self.message_time = get_time()
 
     def update(self):
@@ -825,8 +858,8 @@ class Shop:
             self._draw_buy_page()
         if self.message and get_time() - self.message_time < 1.5:
             self.item_font.draw(300, 170, self.message, (255, 150, 120))
-        self.item_font.draw(150, 130, "MOUSE WHEEL: CHANGE PAGE", (180, 190, 205))
-        self.item_font.draw(480, 130, "SPACE: CLOSE", (180, 190, 205))
+        self.item_font.draw(150, 130, "마우스 휠: 페이지 변경", (180, 190, 205))
+        self.item_font.draw(480, 130, "SPACE: 닫기", (180, 190, 205))
 
     def _draw_sell_rows(self, rows):
         """판매 페이지 공통 렌더: 아이콘·보유 수량·판매가 (광산/농장/목장 동일)."""
@@ -839,21 +872,27 @@ class Shop:
         )
         for index, (key, price, kind) in enumerate(rows):
             y = 360 - index * 80
-            name = key.upper() if kind == "resource" else f"LIVE {key.upper()}"
+            name = (
+                ui_text.display_name(key)
+                if kind == "resource"
+                else f"살아있는 {ui_text.display_name(key)}"
+            )
             # 자원(닭고기 등)은 item 아이콘, 산 동물은 시트 프레임
             draw_item_icon(key.upper(), 120, y, prefer_item=(kind == "resource"))
-            self.item_font.draw(165, y, name, (235, 235, 235))
+            self.item_font.draw(
+                165, y, ui_text.display_name(name), (235, 235, 235)
+            )
             if kind == "resource":
                 owned = game_state.collected_items.get(key, 0)
             else:
                 owned = game_state.animal_counts.get(key, 0)
             self.item_font.draw(400, y, f"x {owned}", (255, 224, 120))
-            self.item_font.draw(560, y, "sell x1", (255, 224, 120))
+            self.item_font.draw(560, y, "판매 x1", (255, 224, 120))
             self.description_font.draw(
-                520, y - 20, "shift+click: sell all", (180, 190, 205)
+                520, y - 20, "스페이스+클릭: 전부 판매", (180, 190, 205)
             )
             self.description_font.draw(
-                165, y - 20, f"$ {price} / 1", (180, 190, 205)
+                165, y - 20, f"$ {price} / 1개", (180, 190, 205)
             )
 
     def _draw_buy_page(self):
@@ -866,7 +905,9 @@ class Shop:
         ):
             y = 360 - index * 80
             draw_item_icon(name, 120, y)
-            self.item_font.draw(165, y, name, (235, 235, 235))
+            self.item_font.draw(
+                165, y, ui_text.display_name(name), (235, 235, 235)
+            )
             shown_price = effective_price(price, name, kind, target)
             self.item_font.draw(600, y, f"$ {shown_price:,}", (255, 224, 120))
             requirement = effective_requirement(
@@ -952,7 +993,7 @@ class Shop:
             if kind == "buffet_staff":
                 owned = game_state.buffet_staff.get(target, 0)
                 # 역할 구분 라벨 (계산대 위쪽=입장 / 아래쪽=결제 — 손님_PRD 3.9)
-                role = "ADMIT" if target == "greeter" else "PAY"
+                role = "입장" if target == "greeter" else "결제"
                 self.item_font.draw(
                     335,
                     y,
@@ -967,7 +1008,7 @@ class Shop:
                 )
             if kind == "buffet_staff_upgrade":
                 level = game_state.buffet_staff.get(f"{target}_level", 0)
-                role = "ADMIT" if target == "greeter" else "PAY"
+                role = "입장" if target == "greeter" else "결제"
                 self.item_font.draw(
                     335,
                     y,
@@ -986,7 +1027,10 @@ class Shop:
                 )
             if description:
                 self.description_font.draw(
-                    165, y - 20, description, (180, 190, 205)
+                    165,
+                    y - 20,
+                    ui_text.translate_description(description),
+                    (180, 190, 205),
                 )
 
     def _sell_row(self, key, price, kind, sell_all=False):
@@ -994,7 +1038,9 @@ class Shop:
         if kind == "resource":
             owned = game_state.collected_items.get(key, 0)
             if owned <= 0:
-                self.message = f"NO {key.upper()}"
+                self.message = ui_text.translate_dynamic(
+                    "NO {0}", ui_text.display_name(key)
+                )
                 self.message_time = get_time()
                 return
             count = owned if sell_all else 1
@@ -1002,7 +1048,9 @@ class Shop:
         else:
             owned = game_state.animal_counts.get(key, 0)
             if owned <= 0:
-                self.message = f"NO {key.upper()}"
+                self.message = ui_text.translate_dynamic(
+                    "NO {0}", ui_text.display_name(key)
+                )
                 self.message_time = get_time()
                 return
             count = owned if sell_all else 1
@@ -1013,7 +1061,9 @@ class Shop:
         game_state.money += total
         game_state.stats["income"] += total
         goal_toast.notify_gold()
-        self.message = f"SOLD {key.upper()} x{count}  +$ {total:,}"
+        self.message = ui_text.translate_dynamic(
+            "SOLD {0} x{1}  +$ {2}", ui_text.display_name(key), count, total
+        )
         self.message_time = get_time()
         sfx.play("coins")  # 판매 매출
 
