@@ -611,7 +611,7 @@ class GuestLayer:
             GuestLayer.font.draw(
                 int(x - camera.x) - 16,
                 int(y - camera.y) + 48,
-                "스페이스",
+                "SPACE",
                 (255, 224, 120),
             )
         if any(g["state"] == "PAY_READY" for g in guests):
@@ -619,6 +619,6 @@ class GuestLayer:
             GuestLayer.font.draw(
                 int(x - camera.x) - 16,
                 int(y - camera.y) + 48,
-                "스페이스",
+                "SPACE",
                 (255, 224, 120),
             )

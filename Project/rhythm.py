@@ -109,7 +109,7 @@ class RhythmGame:
                 self.good_count += 1
             self.awards[best["name"]] = self.awards.get(best["name"], 0) + award
             self.last_label = (
-                f"퍼펙트 +{award}" if award == 2 else f"좋음 +{award}"
+                f"PERFECT +{award}" if award == 2 else f"GOOD +{award}"
             )
             self.last_label_time = now
             return
@@ -135,15 +135,15 @@ class RhythmGame:
         sfx.play("rhythm_miss")  # MISS 발생 시만
         self.miss_count += 1
         self.combo = 0
-        self.last_label = "미스"
+        self.last_label = "MISS"
         self.last_label_time = now
 
     @property
     def summary(self):
         """종료 요약: 판정 집계와 최대 콤보."""
         return (
-            f"퍼펙트 {self.perfect_count} / 좋음 {self.good_count} "
-            f"/ 미스 {self.miss_count}   최대 콤보 {self.max_combo}"
+            f"PERFECT {self.perfect_count} / GOOD {self.good_count} "
+            f"/ MISS {self.miss_count}   MAX COMBO {self.max_combo}"
         )
 
     @property
@@ -232,9 +232,9 @@ class RhythmGame:
                 (200, 205, 215),
             )
         if self.last_label and now - self.last_label_time < 0.6:
-            if self.last_label == "미스":
+            if self.last_label == "MISS":
                 color = (255, 90, 90)
-            elif "퍼펙트" in self.last_label:
+            elif "PERFECT" in self.last_label:
                 color = (255, 224, 120)
             else:
                 color = (235, 235, 235)
@@ -243,7 +243,7 @@ class RhythmGame:
                 400 - int(len(text) * 4.5), hit_y + 70, text, color
             )
         if self.combo >= 2:
-            combo_text = f"콤보 x{self.combo}"
+            combo_text = f"COMBO x{self.combo}"
             RhythmGame.error_font.draw(
                 400 - int(len(combo_text) * 4.5),
                 hit_y + 95,
@@ -251,7 +251,7 @@ class RhythmGame:
                 (255, 224, 120),
             )
         stats = (
-            f"퍼펙트 {self.perfect_count}   좋음 {self.good_count}   미스 {self.miss_count}"
+            f"P {self.perfect_count}   G {self.good_count}   M {self.miss_count}"
         )
         RhythmGame.error_font.draw(
             400 - int(len(stats) * 4.5), 530, stats, (200, 205, 215)

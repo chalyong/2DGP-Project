@@ -889,7 +889,7 @@ class Shop:
             self.item_font.draw(400, y, f"x {owned}", (255, 224, 120))
             self.item_font.draw(560, y, "판매 x1", (255, 224, 120))
             self.description_font.draw(
-                520, y - 20, "스페이스+클릭: 전부 판매", (180, 190, 205)
+                520, y - 20, "SHIFT+클릭: 전부 판매", (180, 190, 205)
             )
             self.description_font.draw(
                 165, y - 20, f"$ {price} / 1개", (180, 190, 205)
