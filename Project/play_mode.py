@@ -35,6 +35,7 @@ import auto_npc
 import guest
 import goal_toast
 import sfx
+import tutorial
 from background import Background
 from props import (
     Breeder,
@@ -393,6 +394,7 @@ def handle_events():
             and not in_buffet
             and abs(player.x - 480) <= 50
         ):
+            tutorial.check_goal("farm")  # 튜토리얼 T1 완료
             enter_farm()
         elif (
             event.type == SDL_KEYDOWN
@@ -470,6 +472,7 @@ def reset_world():
     global background, player, inventory, in_mine, in_tunnel, in_farm, in_ranch, in_buffet
 
     sfx.stop_all()  # 지역 이동 — 남은 효과음 종료
+    tutorial.current_region = "world"
     in_mine = False
     in_tunnel = False
     in_farm = False
@@ -504,6 +507,7 @@ def enter_mine():
 
     sfx.stop_all()
     sfx.play("door")
+    tutorial.current_region = "mine"
     in_mine = True
     in_tunnel = False
     game_world.clear()
@@ -578,6 +582,7 @@ def enter_farm():
 
     sfx.stop_all()
     sfx.play("door")
+    tutorial.current_region = "farm"
     in_farm = True
     auto_npc.in_farm = True
     game_world.clear()
@@ -630,6 +635,7 @@ def enter_ranch():
 
     sfx.stop_all()
     sfx.play("door")
+    tutorial.current_region = "ranch"
     in_ranch = True
     auto_npc.in_ranch = True
     game_world.clear()
@@ -685,6 +691,7 @@ def enter_buffet():
 
     sfx.stop_all()
     sfx.play("door")
+    tutorial.current_region = "buffet"
     in_buffet = True
     game_world.clear()
     camera.reset()

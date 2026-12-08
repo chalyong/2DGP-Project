@@ -1,6 +1,7 @@
 from pico2d import load_font
 
 import game_state
+import tutorial
 
 
 class Hud:
@@ -18,3 +19,4 @@ class Hud:
         self.font.draw(20, 570, amount, (255, 239, 177))
         if game_state.fast_mode:
             self.font.draw(20, 540, "FAST x10", (120, 255, 160))
+        tutorial.draw_panel()  # 우측 상단 튜토리얼 안내
