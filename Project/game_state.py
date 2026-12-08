@@ -272,14 +272,17 @@ def harvest_yield(crop):
 def crop_stage_seconds(base_seconds):
     """비료1개당 총 성장 시간 -5초 (최대5개 → -25초), 단계당 최소 1초.
 
-    튜토리얼 T2-2 진행 중에는 10초/단계로 단축한다 (튜토_PRD 3.4).
+    튜토리얼 T2-2 진행 중에는 **총** 성장 시간을 10초로 단축한다 (튜토_PRD 3.4).
+    기본값은 단계당 40초 → 총 120초, 튜토리얼은 총 10초(단계당 약 3.3초).
     """
     import tutorial
 
-    if tutorial.is_growth_shortened():
-        base_seconds = tutorial.TUTORIAL_STAGE_SECONDS
     count = min(farm_tools.count("FERTILIZER"), FERTILIZER_MAX)
-    total = base_seconds * GROWTH_STEPS - FERTILIZER_REDUCE_SECONDS * count
+    if tutorial.is_growth_shortened():
+        total = tutorial.TUTORIAL_GROWTH_SECONDS
+    else:
+        total = base_seconds * GROWTH_STEPS
+    total -= FERTILIZER_REDUCE_SECONDS * count
     return max(1.0, total / GROWTH_STEPS)
 
 

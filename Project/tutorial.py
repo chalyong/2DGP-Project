@@ -26,8 +26,8 @@ current_step = 0  # 0~len(STEP_LIST) — 완료 시 len(STEP_LIST)
 completed = False  # 전체 종료 여부 (패널 자동 숨김)
 current_region = "world"  # 현재 씬 (world/farm/ranch/mine/buffet)
 
-# 성장 시간 축소 (튜토리얼 T2-2 한정) — 10초/단계
-TUTORIAL_STAGE_SECONDS = 10
+# 성장 시간 축소 (튜토리얼 T2-2 한정) — 심기부터 수확 가능까지 총 10초
+TUTORIAL_GROWTH_SECONDS = 10
 
 
 def is_growth_shortened():
