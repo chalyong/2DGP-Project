@@ -1,6 +1,7 @@
 from pico2d import get_time
 
 import farm
+import tutorial
 
 
 money = 0
@@ -148,6 +149,9 @@ def consume_ingredients(name, count=1):
 def award_dish(name, count=1):
     """리듬게임 성공분만큼 완성 요리 지급."""
     cooked_items[name] = cooked_items.get(name, 0) + count
+    import tutorial
+
+    tutorial.check_goal("cook")  # 튜토리얼 T5 (요리 1개 제작)
 tools = []
 open_tunnels = {
     "stone": True,
@@ -370,6 +374,8 @@ def save_game(slot=1, name=""):
         "npc_farmer_counts": dict(npc_farmer_counts),
         "npc_manager_counts": dict(npc_manager_counts),
         "farm_unlocked": dict(farm_unlocked),
+        # 튜토리얼 진행 단계 (구버전 저장에 키가 없으면 0으로 시작)
+        "tutorial_step": tutorial.save_state(),
         # 상대시각(get_time 프로세스 기준)은 "경과 초"로 저장해 이식성 유지
         "play_elapsed": now - play_start_time,
         "animal_cooldowns": {k: v - now for k, v in animal_cooldowns.items()},
@@ -448,6 +454,7 @@ def load_game(slot=1):
     npc_manager_counts.update(state.get("npc_manager_counts", {}))
     farm_unlocked.clear()
     farm_unlocked.update(state.get("farm_unlocked", farm_unlocked))
+    tutorial.load_state(state.get("tutorial_step", 0))  # 튜토리얼 진행 복원
     play_start_time = now - state.get("play_elapsed", 0)
     animal_cooldowns.clear()
     animal_cooldowns.update(
