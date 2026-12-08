@@ -434,6 +434,7 @@ def update_world():
     guest.update()
     previous_position = (player.x, player.y)
     game_world.update()
+    _check_tutorial_growth()
     if in_farm and _sprinkler_blocked(player.x, player.y):
         player.x, player.y = previous_position
     if in_ranch and ranch.fence_blocked(player.x, player.y):
@@ -456,6 +457,21 @@ def update_world():
 
 def _sprinkler_blocked(x, y):
     return any(farm.is_sprinkler_hit(crop, x, y) for crop in farm.ZONES)
+
+
+def _check_tutorial_growth():
+    """튜토리얼 T2-2 (성장 확인) — 심은 칸이 ready에 도달하면 완료."""
+    goal_info = tutorial.current_goal()
+    if goal_info is None or goal_info[1] != "grow":
+        return
+    now = get_time()
+    stage_seconds = game_state.crop_stage_seconds(farm.STAGE_SECONDS)
+    for (crop, _index), slot in game_state.crop_slots.items():
+        if slot.get("harvested_at") is not None:
+            continue
+        if farm.crop_stage(slot, now, stage_seconds) == farm.READY_STAGE:
+            tutorial.check_goal("grow")
+            return
 
 
 def update():

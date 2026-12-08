@@ -7,6 +7,7 @@ import camera
 import auto_npc
 import game_state
 import sfx
+import tutorial
 
 
 FARMER_FRAME_DURATION = 0.15
@@ -177,6 +178,10 @@ class FarmZone:
         if applied and kind == "harvest":
             self.notification = f"{self.crop.upper()} * {amount}"
             self.notification_started = now
+        if applied and kind == "plant":
+            tutorial.check_goal("plant")  # 튜토리얼 T2-1 (심기)
+        if applied and kind == "harvest":
+            tutorial.check_goal("harvest")  # 튜토리얼 T2-3 (수확)
 
     def draw(self):
         if game_state.farm_unlocked[self.crop]:

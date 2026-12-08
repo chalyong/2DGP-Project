@@ -30,6 +30,14 @@ current_region = "world"  # 현재 씬 (world/farm/ranch/mine/buffet)
 TUTORIAL_STAGE_SECONDS = 10
 
 
+def is_growth_shortened():
+    """성장 시간 축소 적용 여부 — T2-2(성장 확인) 단계 진행 중일 때만 True."""
+    goal_info = current_goal()
+    if goal_info is None:
+        return False
+    return goal_info[1] == "grow"
+
+
 def current_goal():
     """현재 단계의 (region, goal, text). 완료 시 None."""
     if completed or current_step >= len(STEP_LIST):
