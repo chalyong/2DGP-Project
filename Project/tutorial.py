@@ -8,17 +8,21 @@ import camera
 from pico2d import load_font, load_image
 
 # 단계 정의: region(수행 씬) · goal(완료 판정 키) · text(안내 문구)
+# 지역 사이마다 "이동" 단계가 있어 각 지역을 순서대로 안내한다.
 STEP_LIST = (
     {"region": "world", "goal": "farm", "text": "농장으로 이동하세요"},
     {"region": "farm", "goal": "plant", "text": "씨앗을 심으세요"},
     {"region": "farm", "goal": "grow", "text": "자라는 모습을 확인하세요"},
     {"region": "farm", "goal": "harvest", "text": "밀을 수확하세요"},
+    {"region": "world", "goal": "travel_ranch", "text": "목장으로 가세요"},
     {"region": "ranch", "goal": "collect", "text": "달걀을 채집하세요"},
     {"region": "ranch", "goal": "knife", "text": "사냥용 칼을 구매하세요"},
     {"region": "ranch", "goal": "hunt", "text": "닭을 사냥하세요"},
+    {"region": "world", "goal": "travel_mine", "text": "광산으로 가세요"},
     {"region": "mine", "goal": "shop", "text": "광산 상인을 찾아가세요"},
     {"region": "mine", "goal": "pickaxe", "text": "나무 곡괭이를 구매하세요"},
     {"region": "mine", "goal": "dig", "text": "돌을 채집하세요"},
+    {"region": "world", "goal": "travel_buffet", "text": "뷔페로 가세요"},
     {"region": "buffet", "goal": "cook", "text": "요리를 만들어 보세요"},
 )
 
@@ -59,6 +63,42 @@ def advance():
     if current_step >= len(STEP_LIST):
         current_step = len(STEP_LIST)
         completed = True
+        return
+    _grant_for_goal(STEP_LIST[current_step]["goal"])
+
+
+def _item_price(name):
+    """상점 목록에서 품목 가격을 찾는다 (없으면 0)."""
+    import shop
+
+    for pages in (
+        shop.ITEM_PAGES,
+        shop.FARM_SHOP_PAGES,
+        shop.RANCH_SHOP_PAGES,
+        shop.BUFFET_SHOP_PAGES,
+    ):
+        for page in pages:
+            for item in page:
+                if item[0] == name:
+                    return item[1]
+    return 0
+
+
+def _grant_for_goal(goal):
+    """퀘스트가 시작될 때 즉시 수행할 수 있도록 자원을 지급한다.
+
+    - 칼/곡괭이 구매 단계: 해당 가격만큼 돈 지급 → 바로 구매 가능
+    - 요리 단계: 밀·달걀 1개씩 지급 → 바로 요리 가능
+    """
+    import game_state
+
+    if goal == "knife":
+        game_state.money += _item_price("HUNTING KNIFE")
+    elif goal == "pickaxe":
+        game_state.money += _item_price("WOOD PICKAXE")
+    elif goal == "cook":
+        game_state.collected_items["wheat"] += 1
+        game_state.collected_items["egg"] += 1
 
 
 def check_goal(goal):
@@ -137,14 +177,13 @@ def _clip(text):
 def draw_panel():
     """우측 상단 튜토리얼 패널 (카운터 + 현재 목표).
 
-    현재 단계가 없거나(완료) 다른 씬이면 그리지 않는다.
+    모든 씬에서 표시한다 — 어느 지역에 있든 현재 목표와 진행도를 확인할 수 있다.
+    튜토리얼이 끝나면(완료) 아무것도 그리지 않는다.
     """
     goal_info = current_goal()
     if goal_info is None:
         return
-    region, _goal, text = goal_info
-    if region != current_region:
-        return  # 현재 씬이 아닌 단계는 안내하지 않는다
+    _region, _goal, text = goal_info
     global _font, _panel
     if _font is None:
         # 한글 안내문 — Consolas 글리프가 없는 consolab.ttf 대신

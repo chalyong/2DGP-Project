@@ -542,6 +542,7 @@ def enter_mine():
     sfx.stop_all()
     sfx.play("door")
     tutorial.current_region = "mine"
+    tutorial.check_goal("travel_mine")  # ????: ?? ??
     in_mine = True
     in_tunnel = False
     game_world.clear()
@@ -670,6 +671,7 @@ def enter_ranch():
     sfx.stop_all()
     sfx.play("door")
     tutorial.current_region = "ranch"
+    tutorial.check_goal("travel_ranch")  # ????: ?? ??
     in_ranch = True
     auto_npc.in_ranch = True
     game_world.clear()
@@ -726,6 +728,7 @@ def enter_buffet():
     sfx.stop_all()
     sfx.play("door")
     tutorial.current_region = "buffet"
+    tutorial.check_goal("travel_buffet")  # ????: ?? ??
     in_buffet = True
     game_world.clear()
     camera.reset()

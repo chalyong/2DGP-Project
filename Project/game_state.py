@@ -26,9 +26,11 @@ collected_items = {
 
 # 요리 레시피 (PRD 6단계 — 뷔페 이전 인벤토리 제작 경로)
 # 각 재료 그룹은 "그룹 중 하나"를 1개 소비: (요리명, ((소비그룹1), (소비그룹2), ...))
+# 순서는 재료 해금 티어 순 — 쉽게 얻는 재료로 만드는 요리가 앞에 온다
+# (계란빵=밀·달걀(T1) → 감자튀김=감자(T2) → 딸기케이크·버섯수프(T3) → 스테이크(후반))
 RECIPES = (
-    ("FRENCH FRIES", (("potato",),)),
     ("EGG BREAD", (("wheat",), ("egg",))),
+    ("FRENCH FRIES", (("potato",),)),
     ("BERRY DESSERT", (("strawberry",), ("milk",))),
     ("MUSHROOM SOUP", (("mushroom",), ("milk",))),
     ("STEAK", (("chicken", "beef", "pork"), ("potato",))),
