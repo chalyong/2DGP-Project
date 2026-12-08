@@ -7,6 +7,7 @@ import auto_npc
 import camera
 import game_state
 import sfx
+import tutorial
 
 SIZE = 880
 EXIT = (440, 790)  # 중앙 상단
@@ -201,6 +202,8 @@ class RanchZone:
             game_state.animal_cooldowns[self.animal] = now
             note_parts.append(f"{resource.upper()} * {amount}")
             sfx.play(self.animal)  # 동물 소리 (달걀/우유/버섯 획득)
+            if self.animal == "chicken":
+                tutorial.check_goal("collect")  # 튜토리얼 T3-1 (달걀 채집)
         # 모션 종료 시점에 칼이 남으면 min(칼 수, 동물 수)만큼 사냥
         # (동물·고기·칼 모두 같은 수만큼 감소, 칼이 더 많으면 동물 수만큼만)
         # 쿨다운 중 사냥은 고기만 획득, 쿨다운은 유지 (목장_PRD 3.3)
@@ -214,6 +217,9 @@ class RanchZone:
                 auto_npc.remove_animal(self.animal)
             game_state.collected_items[meat] += kill
             note_parts.append(f"{meat.upper()} * {kill}")
+            if self.animal == "chicken":
+                tutorial.check_goal("hunt")  # 튜토리얼 T3-3 (사냥)
+                tutorial.restore_tutorial_chicken()
         if not note_parts:
             return
         self.notification = " + ".join(note_parts)

@@ -90,6 +90,27 @@ def load_state(step):
     completed = current_step >= len(STEP_LIST)
 
 
+def restore_tutorial_chicken():
+    """튜토리얼 T3-3 사냥 후 닭을 1마리로 복귀 (튜토_PRD 3.3-T3)."""
+    import game_state
+
+    if game_state.animal_counts.get("chicken", 0) > 1:
+        game_state.animal_counts["chicken"] = 1
+        import auto_npc
+
+        auto_npc.ensure_animal_population()
+
+
+def grow_tutorial_chicken():
+    """튜토리얼 T3-2 칼 구매 시 닭을 잠시 2마리로 늘림 (튜토_PRD 3.3-T3)."""
+    import game_state
+
+    game_state.animal_counts["chicken"] = 2
+    import auto_npc
+
+    auto_npc.ensure_animal_population()
+
+
 # --- HUD 패널 (우측 상단) ---
 
 PANEL_WIDTH = 220

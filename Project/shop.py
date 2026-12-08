@@ -17,6 +17,7 @@ import goal_toast
 import auto_npc
 import auto_npc
 import sfx
+import tutorial
 from props import DiningFurniture
 
 
@@ -791,6 +792,8 @@ class Shop:
             sfx.play(target)  # 구매 동물 소리 (chicken/cow/pig)
         elif kind == "knife":
             game_state.hunting_knives += 1
+            if tutorial.check_goal("knife"):  # 튜토리얼 T3-2 (칼 구매)
+                tutorial.grow_tutorial_chicken()  # 닭 2마리로 잠시 늘림
         elif kind == "manager":
             auto_npc.hire_manager(target)
         elif kind == "breeder":
