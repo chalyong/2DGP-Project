@@ -19,7 +19,7 @@ STEP_LIST = (
     {"region": "mine", "goal": "shop", "text": "광산 상인을 찾아가세요"},
     {"region": "mine", "goal": "pickaxe", "text": "나무 곡괭이를 구매하세요"},
     {"region": "mine", "goal": "dig", "text": "돌을 채집하세요"},
-    {"region": "buffet", "goal": "cook", "text": "뷔페에서 요리를 만들어 보세요"},
+    {"region": "buffet", "goal": "cook", "text": "요리를 만들어 보세요"},
 )
 
 current_step = 0  # 0~len(STEP_LIST) — 완료 시 len(STEP_LIST)
@@ -117,7 +117,7 @@ PANEL_WIDTH = 220
 PANEL_HEIGHT = 54
 PANEL_RIGHT_MARGIN = 8
 PANEL_BOTTOM_MARGIN = 8
-TEXT_MAX_CHARS = 26
+TEXT_MAX_CHARS = 13  # 16px 한글 전각 ≈ 14.9px → 13자(194px)가 패널 폭(208px)에 들어감
 
 _font = None
 _panel = None
@@ -143,7 +143,9 @@ def draw_panel():
         return  # 현재 씬이 아닌 단계는 안내하지 않는다
     global _font, _panel
     if _font is None:
-        _font = load_font(r"C:\Windows\Fonts\consolab.ttf", 16)
+        # 한글 안내문 — Consolas 글리프가 없는 consolab.ttf 대신
+        # Consolas+맑은고딕 병합 폰트 사용 (픽셀 스타일 유지)
+        _font = load_font("assets/ui/ConsolaMalgun.ttf", 16)
         _panel = load_image("assets/ui/pause_panel.png")
     right = camera.SCREEN_WIDTH - PANEL_RIGHT_MARGIN
     top = camera.SCREEN_HEIGHT - PANEL_BOTTOM_MARGIN
