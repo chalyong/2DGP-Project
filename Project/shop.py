@@ -74,11 +74,12 @@ RANCH_SHOP_PAGES = [
     (
         ("COW MANAGER", 15000, "auto collect (max 1)", None, "manager", "cow"),
         ("PIG MANAGER", 30000, "auto collect (max 1)", None, "manager", "pig"),
-        ("CHICKEN BREEDER", 2000, "breed +1 / 60s (max 1)", None, "breeder", "chicken"),
+        # 교배 전문가 = 해당 동물 가격 × 5 (닭 3,000 → 15,000 · 소 6,000 → 30,000 · 돼지 12,000 → 60,000)
+        ("CHICKEN BREEDER", 15000, "breed +1 / 60s (max 1)", None, "breeder", "chicken"),
     ),
     (
-        ("COW BREEDER", 4000, "breed +1 / 60s (max 1)", None, "breeder", "cow"),
-        ("PIG BREEDER", 8000, "breed +1 / 60s (max 1)", None, "breeder", "pig"),
+        ("COW BREEDER", 30000, "breed +1 / 60s (max 1)", None, "breeder", "cow"),
+        ("PIG BREEDER", 60000, "breed +1 / 60s (max 1)", None, "breeder", "pig"),
     ),
 ]
 
@@ -116,7 +117,7 @@ FARM_SHOP_PAGES = [
         ),
     ),
     (
-        ("FERTILIZER", 2000, "growth time -15s (max 5)", None, "farm_tool", None),
+        ("FERTILIZER", 2000, "growth time -5s (max 5)", None, "farm_tool", None),
         ("POTATO UNLOCK", 15000, "potato zone open", None, "farm_unlock", "potato"),
         (
             "STRAWBERRY UNLOCK",
@@ -233,7 +234,6 @@ BUFFET_SHOP_PAGES = [
         ),
     ),
 ]
-
 # name, price, description, required ore (name, count) or None, kind, kind target
 # 상점 가격 기준 (2026-12-01 경제 재편)
 #   등급별 분당 수입: T1 500원 · T2 1,000원 · T3 2,000원 · T4 4,000원
@@ -254,11 +254,12 @@ ITEM_PAGES = (
     (
         ("IRON MINER", 20000, "iron miner+1", None, "miner", "iron"),
         ("GOLD MINER", 40000, "gold miner+1", None, "miner", "gold"),
-        ("COAL TUNNEL PASS", 4000, "coal mine open", None, "pass", "coal"),  # 석탄 990원/분 기준
+        # 입장권 = 이전 티어 광부 가격 × 5 (돌 5,000 → 석탄 25,000 → 철 50,000 → 금 100,000)
+        ("COAL TUNNEL PASS", 25000, "coal mine open", None, "pass", "coal"),
     ),
     (
-        ("IRON TUNNEL PASS", 20000, "iron mine open", None, "pass", "iron"),  # 철 1,980원/분 기준
-        ("GOLD TUNNEL PASS", 50000, "gold mine open", None, "pass", "gold"),  # 금 3,990원/분 기준
+        ("IRON TUNNEL PASS", 50000, "iron mine open", None, "pass", "iron"),
+        ("GOLD TUNNEL PASS", 100000, "gold mine open", None, "pass", "gold"),
     ),
 )
 
@@ -469,12 +470,23 @@ FACILITY_ORES = {
 }
 
 
+# 뷔페 직원 강화비 광물 — 3강 돌 / 4강 석탄 / 5강 철 / 6강 금 (각 50개)
+STAFF_UPGRADE_ORES = ("stone", "coal", "iron", "gold")
+
+
 def effective_requirement(requirement, name, kind, target):
     """동적 자원 요구량 — 시설물은 소유수마다 +50, NPC는 3번째 구매부터 티어 광물.
 
     NPC 티어: 1~2는 돈만, 3~4는 돌 50/150, 5~6은 석탄 50/150,
     7~8은 철 50/150, 9~10은 금 50/150 (다음 티어 광물을 서서히 요구).
+    뷔페 직원 강화: 1~2강 돈만, 3강 돌 50, 4강 석탄 50, 5강 철 50, 6강 금 50.
     """
+    if kind == "buffet_staff_upgrade":
+        level = game_state.buffet_staff.get(f"{target}_level", 0) + 1
+        if level <= 2:
+            return None
+        ore = STAFF_UPGRADE_ORES[min(level - 3, len(STAFF_UPGRADE_ORES) - 1)]
+        return (ore, 50)
     if kind == "buffet_facility" and target in FACILITY_ORES:
         owned = game_state.buffet_facilities.get(target, 0)
         return (FACILITY_ORES[target], 50 * (owned + 1))
